@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>La Dolce Vita · Italy 2026</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   LA DOLCE VITA — Editorial Redesign
+   Condé Nast Traveler aesthetic
+   Fonts: Playfair Display + Libre Baskerville + DM Sans
+   ═══════════════════════════════════════════ */
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+body{
+  background:#F9F6F1;
+  color:#1C1812;
+  font-family:'DM Sans',sans-serif;
+  font-weight:300;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+button{font-family:'DM Sans',sans-serif;cursor:pointer;}
+img{display:block;max-width:100%;}
+
+:root{
+  /* Core palette */
+  --ink:#1C1812;
+  --ink-mid:#4A3F32;
+  --ink-lt:#8C7B6A;
+  --parchment:#F9F6F1;
+  --cream:#F2EDE4;
+  --warm-white:#FDFAF6;
+  --stone:#D8CFC4;
+  --stone-lt:#EDE8E0;
+
+  /* Olive accent */
+  --olive:#4A6628;
+  --olive-mid:#6B8F42;
+  --olive-lt:#9BBF6A;
+  --olive-bg:#EEF4E6;
+  --olive-border:#C5D9A0;
+
+  /* Supporting */
+  --terra:#8B3A2A;
+  --terra-bg:#F5EAE7;
+  --terra-border:#D4A89A;
+  --gold:#7A5A1E;
+  --gold-bg:#F5EFE0;
+  --gold-border:#C9A84C;
+  --sapphire:#1E4A7A;
+  --sapphire-bg:#E8F0F8;
+  --sapphire-border:#8AAECC;
+
+  /* Bottom nav */
+  --nav-bg:#1C1812;
+  --nav-border:#2E2820;
+  --nav-active:#9BBF6A;
+  --bottom-nav-h:62px;
+}
+
+/* ─── APP SHELL ─── */
+.app-page{display:none;min-height:100vh;padding-bottom:calc(var(--bottom-nav-h) + 20px);}
+.app-page.active{display:block;animation:fadeUp .25s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── BOTTOM NAV ─── */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:9000;
+  height:var(--bottom-nav-h);
+  background:var(--nav-bg);
+  border-top:1px solid var(--nav-border);
+  display:flex;align-items:stretch;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.bnav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;border:none;background:none;color:#6A6058;
+  font-family:'DM Sans',sans-serif;font-size:.38rem;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;
+  transition:color .2s;-webkit-tap-highlight-color:transparent;
+  border-top:2px solid transparent;padding-top:2px;
+}
+.bnav-btn .ico{width:18px;height:18px;stroke:currentColor;display:block;transition:stroke .2s;}
+.bnav-btn.active{color:var(--nav-active);border-top-color:var(--nav-active);}
+
+/* ─── EDITORIAL PAGE HEADERS ─── */
+.page-hero{
+  padding:2rem 1.25rem 1.5rem;
+  border-bottom:1px solid var(--stone-lt);
+  position:relative;
+  background:var(--warm-white);
+}
+.page-hero::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--olive),var(--olive-lt),transparent);
+}
+.page-eyebrow{
+  font-family:'DM Sans',sans-serif;
+  font-size:.5rem;font-weight:500;
+  letter-spacing:.28em;text-transform:uppercase;
+  color:var(--olive-mid);
+  margin-bottom:.5rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.page-eyebrow::after{content:'';flex:1;height:1px;background:var(--olive-border);max-width:40px;}
+.page-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.8rem,6vw,2.6rem);
+  font-weight:700;
+  color:var(--ink);
+  line-height:1.05;
+  letter-spacing:-.02em;
+}
+.page-title em{font-style:italic;color:var(--olive-mid);}
+.page-sub{
+  font-family:'DM Sans',sans-serif;
+  font-size:.7rem;color:var(--ink-lt);
+  margin-top:.4rem;letter-spacing:.04em;
+}
+
+/* ─── FILTER BAR ─── */
+.filter-bar{
+  display:flex;gap:.35rem;padding:.65rem 1.25rem;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  border-bottom:1px solid var(--stone-lt);
+  background:var(--warm-white);
+}
+.filter-bar::-webkit-scrollbar{display:none;}
+.filter-chip{
+  font-family:'DM Sans',sans-serif;font-size:.48rem;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;
+  padding:.28rem .8rem;border-radius:20px;
+  border:1px solid var(--stone);
+  background:none;color:var(--ink-lt);
+  white-space:nowrap;transition:all .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.filter-chip.active{
+  background:var(--ink);border-color:var(--ink);color:var(--parchment);
+}
+
+/* ─── SECTION LABELS ─── */
+.section-label{
+  font-family:'DM Sans',sans-serif;
+  font-size:.46rem;font-weight:500;
+  letter-spacing:.22em;text-transform:uppercase;
+  color:var(--ink-lt);
+  padding:.9rem 1.25rem .4rem;
+  display:flex;align-items:center;gap:.7rem;
+}
+.section-label::after{content:'';flex:1;height:1px;background:var(--stone-lt);}
+
+/* ─── PILL BADGES ─── */
+.pill{
+  display:inline-flex;align-items:center;
+  font-family:'DM Sans',sans-serif;font-size:.4rem;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;
+  padding:.18rem .55rem;border-radius:20px;white-space:nowrap;
+}
+.pill-green{background:var(--olive-bg);color:var(--olive);border:1px solid var(--olive-border);}
+.pill-red{background:var(--terra-bg);color:var(--terra);border:1px solid var(--terra-border);}
+.pill-blue{background:var(--sapphire-bg);color:var(--sapphire);border:1px solid var(--sapphire-border);}
+.pill-gold{background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-border);}
+.pill-grey{background:var(--cream);color:var(--ink-lt);border:1px solid var(--stone-lt);}
+
+/* ═══════════════════════════════════════════
+   TODAY PAGE
+   ═══════════════════════════════════════════ */
+#page-today .today-hero{
+  background:var(--ink);
+  padding:2.25rem 1.25rem 1.75rem;
+  position:relative;
+  overflow:hidden;
+}
+#page-today .today-hero::before{
+  content:'ITALIA';
+  position:absolute;right:-0.5rem;top:50%;transform:translateY(-50%);
+  font-family:'Playfair Display',serif;font-size:5.5rem;font-weight:700;font-style:italic;
+  color:rgba(255,255,255,.04);letter-spacing:-.02em;line-height:1;
+  pointer-events:none;user-select:none;
+}
+#page-today .today-hero::after{
+  content:'';
+  position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,var(--olive),transparent);
+}
+#page-today .today-eyebrow{
+  font-family:'DM Sans',sans-serif;font-size:.46rem;font-weight:500;
+  letter-spacing:.28em;text-transform:uppercase;
+  color:var(--olive-lt);margin-bottom:.6rem;
+}
+#page-today .today-date{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.6rem,6vw,2.2rem);
+  font-weight:400;font-style:italic;
+  color:#F5F0E8;line-height:1.1;margin-bottom:.35rem;
+}
+#page-today .today-location{
+  font-family:'DM Sans',sans-serif;font-size:.65rem;
+  font-weight:500;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(245,240,232,.55);
+}
+#page-today .today-countdown{
+  display:inline-flex;align-items:center;gap:.4rem;
+  margin-top:1rem;
+  background:rgba(155,191,106,.15);
+  border:1px solid rgba(155,191,106,.3);
+  border-radius:4px;
+  padding:.3rem .8rem;
+  font-family:'DM Sans',sans-serif;font-size:.52rem;font-weight:500;
+  letter-spacing:.08em;color:var(--olive-lt);
+}
+#page-today .today-body{padding:.75rem 1.25rem;}
+
+/* Today timeline */
+#page-today .tl-item{display:flex;gap:.85rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--stone-lt);}
+#page-today .tl-item:last-child{border-bottom:none;}
+#page-today .tl-time{
+  font-family:'DM Sans',sans-serif;font-size:.52rem;font-weight:500;
+  color:var(--ink-lt);width:54px;flex-shrink:0;padding-top:.15rem;
+  letter-spacing:.04em;
+}
+#page-today .tl-bar{width:2px;background:var(--stone-lt);flex-shrink:0;margin-top:.4rem;border-radius:1px;min-height:16px;align-self:stretch;}
+#page-today .tl-bar.accent{background:var(--olive);}
+#page-today .tl-content{flex:1;}
+#page-today .tl-name{font-size:.88rem;color:var(--ink);line-height:1.4;}
+#page-today .tl-note{font-size:.7rem;color:var(--ink-lt);margin-top:.15rem;line-height:1.4;}
+
+/* Alert boxes */
+#page-today .alert-box{
+  background:var(--terra-bg);border:1px solid var(--terra-border);
+  border-left:3px solid var(--terra);
+  border-radius:0 6px 6px 0;padding:.75rem .9rem;margin-bottom:.65rem;
+}
+#page-today .alert-box.gold{background:var(--gold-bg);border-color:var(--gold-border);border-left-color:var(--gold);}
+#page-today .alert-box.olive{background:var(--olive-bg);border-color:var(--olive-border);border-left-color:var(--olive);}
+#page-today .alert-title{
+  font-family:'DM Sans',sans-serif;font-size:.46rem;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--terra);margin-bottom:.25rem;
+}
+#page-today .alert-box.gold .alert-title{color:var(--gold);}
+#page-today .alert-box.olive .alert-title{color:var(--olive);}
+#page-today .alert-text{font-size:.78rem;color:var(--ink-mid);line-height:1.55;}
+
+/* ═══════════════════════════════════════════
+   ITINERARY PAGE
+   ═══════════════════════════════════════════ */
+#page-itinerary .day-card{
+  background:var(--warm-white);
+  border:1px solid var(--stone-lt);
+  border-radius:0;
+  margin:0 0 .4rem;
+  overflow:hidden;
+}
+#page-itinerary .day-card.today-card{border-left:3px solid var(--olive);}
+#page-itinerary .day-header{
+  display:flex;align-items:center;gap:.85rem;
+  padding:.9rem 1.25rem;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  user-select:none;-webkit-user-select:none;
+  transition:background .12s;
+}
+#page-itinerary .day-header:active{background:var(--cream);}
+#page-itinerary .day-num{
+  font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;font-style:italic;
+  color:var(--stone);width:36px;flex-shrink:0;line-height:1;
+}
+#page-itinerary .day-card.today-card .day-num{color:var(--olive);}
+#page-itinerary .day-date-col{flex:1;}
+#page-itinerary .day-name{
+  font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;
+  color:var(--ink);letter-spacing:-.01em;
+}
+#page-itinerary .day-date{font-size:.65rem;color:var(--ink-lt);margin-top:.1rem;letter-spacing:.03em;}
+#page-itinerary .day-tags{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.3rem;}
+#page-itinerary .day-chev{font-size:.6rem;color:var(--stone);transition:transform .2s;flex-shrink:0;}
+#page-itinerary .day-card.open .day-chev{transform:rotate(180deg);}
+#page-itinerary .day-body{
+  display:none;
+  border-top:1px solid var(--stone-lt);
+  padding:1rem 1.25rem 1rem 1.25rem;
+  background:var(--parchment);
+}
+#page-itinerary .day-card.open .day-body{display:block;}
+#page-itinerary .day-item{
+  display:flex;gap:.75rem;margin-bottom:.5rem;align-items:baseline;
+}
+#page-itinerary .day-item:last-child{margin-bottom:0;}
+#page-itinerary .day-item-time{
+  font-family:'DM Sans',sans-serif;font-size:.52rem;font-weight:500;
+  color:var(--olive-mid);width:52px;flex-shrink:0;letter-spacing:.04em;
+  text-transform:uppercase;
+}
+#page-itinerary .day-item-text{font-size:.82rem;color:var(--ink-mid);line-height:1.5;flex:1;}
+#page-itinerary .day-item-text strong{color:var(--ink);font-weight:500;}
+#page-itinerary .day-today-badge{
+  font-family:'DM Sans',sans-serif;font-size:.38rem;font-weight:600;
+  letter-spacing:.1em;background:var(--olive);color:white;
+  padding:.1rem .45rem;border-radius:3px;vertical-align:middle;margin-left:.3rem;
+}
+
+/* ═══════════════════════════════════════════
+   MAP PAGE
+   ═══════════════════════════════════════════ */
+.map-container{position:relative;width:100%;overflow:hidden;}
+.leaflet-popup-content-wrapper{border-radius:8px!important;box-shadow:0 8px 32px rgba(0,0,0,.18)!important;padding:0!important;overflow:hidden;}
+.leaflet-popup-content{margin:0!important;width:250px!important;}
+.map-popup{padding:.85rem 1rem;}
+.map-popup-type{font-family:'DM Sans',sans-serif;font-size:.42rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;margin-bottom:.3rem;}
+.map-popup-type.accom{color:var(--sapphire);}
+.map-popup-type.activity{color:var(--olive);}
+.map-popup-type.restaurant{color:var(--gold);}
+.map-popup-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:.35rem;line-height:1.2;}
+.map-popup-detail{font-size:.72rem;color:var(--ink-mid);line-height:1.5;margin-bottom:.2rem;}
+.map-popup-conf{font-size:.66rem;color:var(--olive);font-family:'DM Sans',sans-serif;font-weight:600;margin-bottom:.35rem;}
+.map-popup-links{display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap;}
+.map-popup-link{font-family:'DM Sans',sans-serif;font-size:.46rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:.28rem .65rem;border-radius:4px;text-decoration:none;border:1px solid;}
+.map-popup-link.gmaps{background:var(--olive-bg);color:var(--olive);border-color:var(--olive-border);}
+.map-popup-link.call{background:var(--sapphire-bg);color:var(--sapphire);border-color:var(--sapphire-border);}
+.map-city-filter{display:flex;gap:.35rem;padding:.65rem 1.25rem;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-bottom:1px solid var(--stone-lt);background:var(--warm-white);}
+.map-city-filter::-webkit-scrollbar{display:none;}
+.trip-map-wrap{padding:1.25rem;}
+.trip-map-wrap .map-container{height:360px;border-radius:8px;border:1px solid var(--stone-lt);overflow:hidden;}
+.rest-map-wrap{height:260px;border-bottom:1px solid var(--stone-lt);}
+.rest-map-wrap .map-container{height:260px;}
+.map-legend{display:flex;gap:.75rem;padding:.55rem 1.25rem;background:var(--warm-white);border-bottom:1px solid var(--stone-lt);flex-wrap:wrap;}
+.map-legend-item{display:flex;align-items:center;gap:.35rem;font-family:'DM Sans',sans-serif;font-size:.44rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-lt);}
+.map-legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ═══════════════════════════════════════════
+   CONFIRMATIONS PAGE
+   ═══════════════════════════════════════════ */
+.doc-group{margin:.25rem 0;}
+.doc-group-title{
+  font-family:'DM Sans',sans-serif;font-size:.46rem;font-weight:500;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--ink-lt);
+  padding:.9rem 1.25rem .4rem;
+  display:flex;align-items:center;gap:.7rem;
+}
+.doc-group-title::after{content:'';flex:1;height:1px;background:var(--stone-lt);}
+.doc-item{
+  background:var(--warm-white);border-top:1px solid var(--stone-lt);
+  border-bottom:1px solid var(--stone-lt);
+  padding:1rem 1.25rem;margin-bottom:.4rem;
+}
+.doc-name{
+  font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;
+  color:var(--ink);margin-bottom:.5rem;line-height:1.2;
+}
+.doc-row{display:flex;gap:.6rem;margin-bottom:.28rem;align-items:baseline;}
+.doc-key{
+  font-family:'DM Sans',sans-serif;font-size:.44rem;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-lt);
+  width:68px;flex-shrink:0;
+}
+.doc-val{font-size:.78rem;color:var(--ink-mid);flex:1;line-height:1.45;}
+.doc-val strong{color:var(--ink);font-weight:500;}
+
+/* Emergency contacts */
+.emergency-item{
+  background:var(--terra-bg);border-top:1px solid var(--terra-border);
+  border-bottom:1px solid var(--terra-border);
+  border-left:3px solid var(--terra);
+  padding:.85rem 1.25rem;margin-bottom:.4rem;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+}
+.em-name{font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;color:var(--ink);}
+.em-desc{font-size:.68rem;color:var(--ink-lt);margin-top:.1rem;}
+.em-number{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--terra);flex-shrink:0;}
+
+/* ═══════════════════════════════════════════
+   RESTAURANTS PAGE
+   ═══════════════════════════════════════════ */
+.rest-card{
+  background:var(--warm-white);
+  border-top:1px solid var(--stone-lt);
+  border-bottom:1px solid var(--stone-lt);
+  margin-bottom:.4rem;overflow:hidden;
+}
+.rest-header{padding:1rem 1.25rem;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s;}
+.rest-header:active{background:var(--cream);}
+.rest-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;margin-bottom:.4rem;}
+.rest-name{
+  font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;
+  color:var(--ink);letter-spacing:-.01em;line-height:1.2;
+}
+.rest-when{font-size:.68rem;color:var(--ink-lt);margin-top:.15rem;letter-spacing:.02em;}
+.rest-tags{display:flex;gap:.3rem;flex-wrap:wrap;}
+.rest-detail{
+  display:none;border-top:1px solid var(--stone-lt);
+  padding:.9rem 1.25rem;background:var(--parchment);
+}
+.rest-card.open .rest-detail{display:block;}
+.rest-row{display:flex;gap:.6rem;margin-bottom:.3rem;align-items:baseline;}
+.rest-row-label{
+  font-family:'DM Sans',sans-serif;font-size:.44rem;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-lt);
+  width:62px;flex-shrink:0;
+}
+.rest-row-val{font-size:.78rem;color:var(--ink-mid);flex:1;line-height:1.4;}
+.rest-row-val strong{color:var(--ink);font-weight:500;}
+
+/* Walk-in picks */
+.rest-walk-item{
+  background:var(--warm-white);
+  border-top:1px solid var(--stone-lt);
+  border-bottom:1px solid var(--stone-lt);
+  border-left:3px solid var(--stone);
+  padding:1rem 1.25rem;margin-bottom:.4rem;
+}
+.rw-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.4rem;}
+.rw-name{
+  font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;
+  color:var(--ink);line-height:1.2;
+}
+.rw-night{
+  font-family:'DM Sans',sans-serif;font-size:.48rem;font-weight:500;
+  color:var(--olive-mid);letter-spacing:.06em;flex-shrink:0;margin-left:.5rem;margin-top:.2rem;
+}
+.rw-desc{font-size:.78rem;color:var(--ink-mid);line-height:1.55;margin-bottom:.4rem;}
+.rw-order{font-size:.74rem;color:var(--olive);line-height:1.4;font-style:italic;}
+
+/* ═══════════════════════════════════════════
+   PACKING PAGE
+   ═══════════════════════════════════════════ */
+#page-packing .pk-prog-strip{
+  background:var(--ink);padding:.9rem 1.25rem;
+  display:flex;align-items:center;gap:.85rem;
+}
+#page-packing .pk-prog-label{
+  font-family:'DM Sans',sans-serif;font-size:.44rem;font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(200,190,175,.45);flex-shrink:0;
+}
+#page-packing .pk-prog-bars{flex:1;display:flex;gap:3px;height:3px;}
+#page-packing .pk-prog-track{flex:1;background:rgba(200,190,175,.12);border-radius:2px;overflow:hidden;}
+#page-packing .pk-prog-fill-have{height:100%;background:var(--sapphire);border-radius:2px;transition:width .5s ease;}
+#page-packing .pk-prog-fill-packed{height:100%;background:var(--olive-lt);border-radius:2px;transition:width .5s ease;}
+#page-packing .pk-prog-nums{font-family:'DM Sans',sans-serif;font-size:.5rem;font-weight:500;display:flex;gap:.65rem;flex-shrink:0;}
+#page-packing .pk-prog-have{color:var(--sapphire-border);}
+#page-packing .pk-prog-packed{color:var(--olive-lt);}
+#page-packing .pk-legend{
+  display:flex;gap:1.25rem;padding:.6rem 1.25rem;
+  background:var(--warm-white);border-bottom:1px solid var(--stone-lt);
+}
+#page-packing .pk-legend-item{
+  display:flex;align-items:center;gap:.4rem;
+  font-family:'DM Sans',sans-serif;font-size:.46rem;font-weight:500;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink-lt);
+}
+#page-packing .pk-legend-box{
+  width:15px;height:15px;border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.55rem;color:white;flex-shrink:0;
+}
+#page-packing .pk-legend-box.have-col{background:var(--sapphire);}
+#page-packing .pk-legend-box.packed-col{background:var(--olive);}
+
+/* Add item */
+#page-packing .pk-add-wrap{
+  padding:.85rem 1.25rem;
+  background:var(--cream);
+  border-bottom:1px solid var(--stone-lt);
+}
+#page-packing .pk-add-row{display:flex;gap:.5rem;margin-bottom:.45rem;}
+#page-packing .pk-add-input{
+  flex:1;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:300;
+  color:var(--ink);background:var(--warm-white);
+  border:1.5px solid var(--stone);border-radius:6px;
+  padding:.55rem .8rem;outline:none;transition:border-color .15s;
+}
+#page-packing .pk-add-input:focus{border-color:var(--olive);}
+#page-packing .pk-add-input::placeholder{color:var(--ink-lt);}
+#page-packing .pk-add-select{
+  font-family:'DM Sans',sans-serif;font-size:.55rem;font-weight:500;
+  color:var(--ink-mid);background:var(--warm-white);
+  border:1.5px solid var(--stone);border-radius:6px;
+  padding:.55rem .6rem;outline:none;cursor:pointer;
+}
+#page-packing .pk-add-btn{
+  font-family:'DM Sans',sans-serif;font-size:.5rem;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;
+  background:var(--olive);color:white;border:none;
+  border-radius:6px;padding:.55rem 1rem;cursor:pointer;
+  white-space:nowrap;transition:background .15s;
+}
+#page-packing .pk-add-btn:active{background:var(--olive-mid);}
+#page-packing .pk-add-note-input{
+  width:100%;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:300;
+  color:var(--ink-mid);background:var(--warm-white);
+  border:1.5px solid var(--stone);border-radius:6px;
+  padding:.45rem .8rem;outline:none;transition:border-color .15s;
+}
+#page-packing .pk-add-note-input:focus{border-color:var(--olive);}
+#page-packing .pk-add-note-input::placeholder{color:var(--ink-lt);font-style:italic;}
+
+/* Packing cat header */
+#page-packing .pk-cat-header{
+  display:flex;align-items:baseline;justify-content:space-between;
+  padding:.85rem 1.25rem .35rem;
+}
+#page-packing .pk-cat-label{
+  font-family:'DM Sans',sans-serif;font-size:.46rem;font-weight:500;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--ink-lt);
+}
+#page-packing .pk-cat-count{
+  font-family:'DM Sans',sans-serif;font-size:.44rem;font-weight:500;
+  color:var(--stone);letter-spacing:.04em;
+}
+
+/* Packing items */
+#page-packing .pk-item{
+  display:grid;grid-template-columns:1fr auto;align-items:start;gap:.75rem;
+  padding:.85rem 1.25rem;
+  background:var(--warm-white);
+  border-top:1px solid var(--stone-lt);
+  border-bottom:1px solid var(--stone-lt);
+  margin-bottom:.3rem;
+  transition:background .1s;
+}
+#page-packing .pk-item.fully-packed{opacity:.3;}
+#page-packing .pk-item.fully-packed .pk-name{text-decoration:line-through;color:var(--ink-lt);}
+#page-packing .pk-name{font-size:.88rem;color:var(--ink);line-height:1.35;font-weight:300;}
+#page-packing .pk-note{font-size:.66rem;color:var(--ink-lt);margin-top:.2rem;line-height:1.45;font-style:italic;}
+#page-packing .pk-checks{display:flex;flex-direction:column;gap:.38rem;align-items:flex-end;padding-top:2px;}
+#page-packing .pk-check-row{
+  display:flex;align-items:center;gap:.35rem;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  user-select:none;-webkit-user-select:none;
+}
+#page-packing .pk-check-lbl{
+  font-family:'DM Sans',sans-serif;font-size:.42rem;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--stone);
+}
+#page-packing .pk-checkbox{
+  width:20px;height:20px;border-radius:4px;
+  border:1.5px solid var(--stone);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;flex-shrink:0;
+}
+#page-packing .pk-checkbox .ck{opacity:0;font-size:.65rem;color:white;transition:opacity .12s;}
+#page-packing .pk-checkbox.chk-have{background:var(--sapphire);border-color:var(--sapphire);}
+#page-packing .pk-checkbox.chk-have .ck{opacity:1;}
+#page-packing .pk-checkbox.chk-packed{background:var(--olive);border-color:var(--olive);}
+#page-packing .pk-checkbox.chk-packed .ck{opacity:1;}
+#page-packing .pk-done-wrap{margin:1rem 1.25rem 0;}
+#page-packing .pk-done-toggle{
+  font-family:'DM Sans',sans-serif;font-size:.5rem;font-weight:500;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-lt);
+  background:var(--warm-white);border:1px solid var(--stone-lt);
+  border-radius:6px;padding:.55rem 1rem;
+  -webkit-tap-highlight-color:transparent;width:100%;
+}
+
+</style>
+</head>
+<body>
+
+<div class="app-page active" id="page-today">
+  <div class="today-hero">
+    <div class="today-eyebrow">La Dolce Vita · May 2026</div>
+    <div class="today-date" id="td-date">Sunday, April 19</div>
+    <div class="today-location" id="td-location">Getting Ready</div>
+    <div class="today-countdown" id="td-countdown">✈️ 12 days until departure</div>
+  </div>
+  <div class="today-body" id="td-body"></div>
+</div>
+<div class="app-page" id="page-itinerary">
+  <div class="page-hero">
+    <div class="page-eyebrow">15 Days · Italy 2026</div>
+    <div class="page-title">Itinerary</div>
+    <div class="page-sub">Rome · Florence · Tuscany · Praiano · May 2–16</div>
+  </div>
+  <div id="itin-list" style="padding:.5rem 0 1rem;"></div>
+</div>
+<div class="app-page" id="page-map">
+  <div class="page-hero">
+    <div class="page-eyebrow">Interactive · All Stops</div>
+    <div class="page-title">Trip <em>Map</em></div>
+    <div class="page-sub">Accommodations · Activities · Restaurants</div>
+  </div>
+  <div class="map-legend">
+    <div class="map-legend-item"><div class="map-legend-dot" style="background:#2E6B8A"></div>Accommodation</div>
+    <div class="map-legend-item"><div class="map-legend-dot" style="background:#5C7A3E"></div>Activity</div>
+    <div class="map-legend-item"><div class="map-legend-dot" style="background:#8A6A1E"></div>Restaurant</div>
+  </div>
+  <div class="trip-map-wrap">
+    <div class="map-container"><div id="trip-map" style="width:100%;height:380px;"></div></div>
+  </div>
+  <div style="padding:.5rem 1rem 1rem;">
+    <div class="section-label">Accommodations</div>
+    <div id="map-stop-list"></div>
+  </div>
+</div>
+<div class="app-page" id="page-bookings">
+  <div class="page-hero">
+    <div class="page-eyebrow">Reference · All Bookings</div>
+    <div class="page-title">Confirm<em>ations</em></div>
+    <div class="page-sub">Stays · Transport · Experiences · Restaurants</div>
+  </div>
+  <div class="filter-bar" id="bk-filter-bar">
+    <button class="filter-chip active" data-bkcat="all">All</button>
+    <button class="filter-chip" data-bkcat="Accommodation">Stays</button>
+    <button class="filter-chip" data-bkcat="Transport">Transport</button>
+    <button class="filter-chip" data-bkcat="Experiences">Experiences</button>
+    <button class="filter-chip" data-bkcat="Restaurants">Restaurants</button>
+  </div>
+  <div id="bk-conf-list" style="padding:.5rem 0 1rem;"></div>
+</div>
+<div class="app-page" id="page-restaurants">
+  <div class="page-hero">
+    <div class="page-eyebrow">Dining · May 2–16</div>
+    <div class="page-title">Where to <em>Eat</em></div>
+    <div class="page-sub">Confirmed reservations + walk-in picks by city</div>
+  </div>
+  <div class="map-city-filter" id="rest-city-filter">
+    <button class="filter-chip active" data-city="all">All</button>
+    <button class="filter-chip" data-city="rome">Rome</button>
+    <button class="filter-chip" data-city="florence">Florence</button>
+    <button class="filter-chip" data-city="tuscany">Tuscany</button>
+    <button class="filter-chip" data-city="praiano">Praiano</button>
+  </div>
+  <div class="rest-map-wrap">
+    <div id="rest-map" style="width:100%;height:280px;"></div>
+  </div>
+  <div class="map-legend" style="border-top:none;">
+    <div class="map-legend-item"><div class="map-legend-dot" style="background:#5C7A3E"></div>Confirmed</div>
+    <div class="map-legend-item"><div class="map-legend-dot" style="background:#8A6A1E"></div>Walk-in</div>
+    <div class="map-legend-item"><div class="map-legend-dot" style="background:#C0392B"></div>Cash only</div>
+  </div>
+  <div class="filter-bar" id="rest-type-filter">
+    <button class="filter-chip active" data-filter="all">All</button>
+    <button class="filter-chip" data-filter="confirmed">Confirmed</button>
+    <button class="filter-chip" data-filter="walkin">Walk-in Picks</button>
+  </div>
+  <div id="rest-list" style="padding:.5rem 0;"></div>
+</div>
+<div class="app-page" id="page-packing">
+  <div class="page-hero">
+    <div class="page-eyebrow">Departure May 1</div>
+    <div class="page-title">Packing <em>List</em></div>
+    <div class="page-sub">2 adults · 1 infant · 1 checked bag each</div>
+  </div>
+  <div class="pk-prog-strip">
+    <div class="pk-prog-label">Progress</div>
+    <div class="pk-prog-bars">
+      <div class="pk-prog-track"><div class="pk-prog-fill-have" id="pk-prog-have" style="width:0%"></div></div>
+      <div class="pk-prog-track"><div class="pk-prog-fill-packed" id="pk-prog-packed" style="width:0%"></div></div>
+    </div>
+    <div class="pk-prog-nums">
+      <span class="pk-prog-have"><span id="pk-have-n">0</span> have</span>
+      <span class="pk-prog-packed"><span id="pk-packed-n">0</span> packed</span>
+    </div>
+  </div>
+  <div class="pk-legend">
+    <div class="pk-legend-item"><div class="pk-legend-box have-col">✓</div>I have it</div>
+    <div class="pk-legend-item"><div class="pk-legend-box packed-col">✓</div>In the bag</div>
+  </div>
+  <div class="pk-add-wrap">
+    <div class="pk-add-row">
+      <input class="pk-add-input" id="pk-add-name" type="text" placeholder="Add item..." maxlength="80">
+      <select class="pk-add-select" id="pk-add-cat">
+        <option value="shared">Shared</option>
+        <option value="megan">Megan</option>
+        <option value="chad">Chad</option>
+        <option value="baby">Baby</option>
+        <option value="docs">Docs</option>
+        <option value="pump">Pumping</option>
+        <option value="tech">Tech</option>
+      </select>
+      <button class="pk-add-btn" id="pk-add-btn">+ Add</button>
+    </div>
+    <input class="pk-add-note-input" id="pk-add-note" type="text" placeholder="Note (optional)..." maxlength="120">
+  </div>
+  <div class="filter-bar">
+    <button class="filter-chip active" data-filter="all">All</button>
+    <button class="filter-chip" data-filter="docs">Docs</button>
+    <button class="filter-chip" data-filter="pump">Pumping</button>
+    <button class="filter-chip" data-filter="baby">Baby</button>
+    <button class="filter-chip" data-filter="megan">Megan</button>
+    <button class="filter-chip" data-filter="chad">Chad</button>
+    <button class="filter-chip" data-filter="shared">Shared</button>
+    <button class="filter-chip" data-filter="tech">Tech</button>
+  </div>
+  <div id="pk-list"></div>
+  <div class="pk-done-wrap">
+    <button class="pk-done-toggle" id="pk-done-toggle">▾ Fully packed (<span id="pk-done-n">0</span>)</button>
+    <div id="pk-done-list" style="display:none;padding:.35rem 0;"></div>
+  </div>
+</div>
+<div class="app-page" id="page-docs">
+  <div class="page-hero">
+    <div class="page-eyebrow">Emergency · Contacts</div>
+    <div class="page-title">Docs &amp; <em>Contacts</em></div>
+    <div class="page-sub">All numbers and contacts in one place</div>
+  </div>
+  <div id="docs-list"></div>
+</div>
+<nav class="bottom-nav">
+  <button class="bnav-btn active" data-page="today">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/></svg>
+    Today
+  </button>
+  <button class="bnav-btn" data-page="itinerary">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1" fill="currentColor" stroke="none"/></svg>
+    Plan
+  </button>
+  <button class="bnav-btn" data-page="map">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+    Map
+  </button>
+  <button class="bnav-btn" data-page="bookings">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+    Confs
+  </button>
+  <button class="bnav-btn" data-page="restaurants">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.7 1.3 3 3 3s3-1.3 3-3V2"/><line x1="6" y1="12" x2="6" y2="22"/><path d="M21 2l-1 9h-4l-1-9"/><line x1="17" y1="11" x2="17" y2="22"/></svg>
+    Eats
+  </button>
+  <button class="bnav-btn" data-page="packing">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="17"/><line x1="9.5" y1="14.5" x2="14.5" y2="14.5"/></svg>
+    Pack
+  </button>
+  <button class="bnav-btn" data-page="docs">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    Contacts
+  </button>
+</nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// ===================== TRIP DATA =====================
+var TRIP_START = new Date('2026-05-02');
+var TRIP_END = new Date('2026-05-16');
+var DEPART = new Date('2026-05-01');
+
+var DAYS = [
+  {
+    id:1, date:'2026-05-02', day:'Saturday', city:'Rome', label:'Arrive Rome',
+    tags:['Travel','Rome'],
+    items:[
+      {time:'9:50 AM', text:'Land at FCO'},
+      {time:'10:45 AM', text:'<strong>Transfeero</strong> pickup · Conf #78480259 · Van Standard'},
+      {time:'Afternoon', text:'Check into Airbnb · Via del Cancello 20 · Stairs only · Hosts Maurizio & Fabio'},
+      {time:'Evening', text:'Walk to Trevi Fountain · decompress'},
+      {time:'Dinner', text:'Walk-in Trastevere · see Eats tab'},
+    ]
+  },
+  {
+    id:2, date:'2026-05-03', day:'Sunday', city:'Rome', label:'Ancient Rome',
+    tags:['Culture','Rome'],
+    items:[
+      {time:'Morning', text:'<strong>Roman Forum + Palatine Hill</strong> · Free walk-in · Stroller ok on main paths'},
+      {time:'Midday', text:'Colosseum exterior + photos · skip interior'},
+      {time:'Afternoon', text:'Wander Trastevere'},
+      {time:'Dinner', text:'Walk-in Trastevere · see Eats tab'},
+    ]
+  },
+  {
+    id:3, date:'2026-05-04', day:'Monday', city:'Rome', label:'Free Rome Day',
+    tags:['Culture','Rome'],
+    items:[
+      {time:'Morning', text:'<strong>Castel Sant\'Angelo</strong> · Walk-up · Stroller accessible'},
+      {time:'Lunch', text:'Campo de\' Fiori or Trastevere'},
+      {time:'Afternoon', text:'<strong>Palazzo Doria Pamphilj</strong> · World-class art · Almost no tourists'},
+      {time:'Dinner', text:'Walk-in near Piazza Navona · see Eats tab'},
+    ]
+  },
+  {
+    id:4, date:'2026-05-05', day:'Tuesday', city:'Rome → Florence', label:'Rome → Florence',
+    tags:['Travel'],
+    items:[
+      {time:'Morning', text:'Free morning in Rome'},
+      {time:'1:10 PM', text:'<strong>FR 9584</strong> departs Roma Termini · Chad Car 3 10D · Megan Car 3 9D · PNR SKGR85'},
+      {time:'2:46 PM', text:'Arrive Firenze SMN · Taxi to Oltrarno ~€8–10'},
+      {time:'Afternoon', text:'Check into Airbnb · Via dei Ramaglianti 8 · Host Emma'},
+      {time:'Dinner', text:'Walk-in Oltrarno · see Eats tab'},
+    ]
+  },
+  {
+    id:5, date:'2026-05-06', day:'Wednesday', city:'Florence', label:'Florence',
+    tags:['Culture','Food','Florence'],
+    items:[
+      {time:'8:00 AM', text:'Book Uffizi on uffizi.it — do this right at 8am'},
+      {time:'11:30 AM', text:'Arrive <strong>Trattoria Mario</strong> · Via Rosina 2 · CASH ONLY · communal tables · reservation 12pm'},
+      {time:'Afternoon', text:'<strong>Uffizi Gallery</strong> · timed entry booked morning-of'},
+      {time:'Dinner', text:'Walk-in Florence · see Eats tab'},
+    ]
+  },
+  {
+    id:6, date:'2026-05-07', day:'Thursday', city:'Bologna', label:'Bologna Day Trip',
+    tags:['Food','Day Trip'],
+    items:[
+      {time:'Early AM', text:'Early train to Bologna · PNR T62KJS · FR 9902'},
+      {time:'10:00 AM', text:'<strong>Taste Bologna Classic Food Tour</strong> · €193.42 · 4 hours · ends ~2pm'},
+      {time:'2:00 PM', text:'Free wander the porticoes + aperitivo'},
+      {time:'4:52 PM', text:'FR 9425 departs Bologna → Florence SMN'},
+      {time:'~5:30 PM', text:'Back in Florence'},
+    ]
+  },
+  {
+    id:7, date:'2026-05-08', day:'Friday', city:'Florence', label:'Market Morning + Fiesole',
+    tags:['Food','Culture','Florence'],
+    items:[
+      {time:'9:00 AM', text:'<strong>Mercato di Sant\'Ambrogio</strong> · local food market · free · taste cheese, prosciutto, fresh pasta'},
+      {time:'11:00 AM', text:'<strong>Duomo exterior + Baptistery</strong> · Museo dell\'Opera del Duomo'},
+      {time:'Afternoon', text:'Rest · baby nap'},
+      {time:'6:30 PM', text:'Taxi to Fiesole · ~€25 · 20 min'},
+      {time:'7:00 PM', text:'<strong>La Reggia degli Etruschi</strong> · Awaiting confirmation · hillside panoramic views'},
+    ]
+  },
+  {
+    id:8, date:'2026-05-09', day:'Saturday', city:'Tuscany', label:'Florence → Panzano',
+    tags:['Travel','Wine','Tuscany'],
+    items:[
+      {time:'10:00 AM', text:'Pick up <strong>Avis rental car</strong> · Florence SMN · Conf #11104373US0 · IDP required'},
+      {time:'Drive', text:'Stop in <strong>Castellina in Chianti</strong> · wine shop walk-in · no appointment'},
+      {time:'Afternoon', text:'Check into <strong>Villa La Petraia</strong> · Via Giovanni da Verrazzano 32 · Hosts John & Christine +39 333 959 1881'},
+      {time:'12:00 PM', text:'<strong>Officina della Bistecca</strong> · Dario Cecchini · CASH ONLY · Via XX Luglio 11'},{time:'Evening', text:'Walk-in dinner · see Eats tab'},
+    ]
+  },
+  {
+    id:9, date:'2026-05-10', day:'Sunday', city:'Tuscany', label:'Tuscany Sunday',
+    tags:['Food','Wine','Tuscany'],
+    items:[
+      {time:'11:00 AM', text:'<strong>Il Palagio di Panzano</strong> · Sunday farmers market + walk-in tasting · Via Chiantigiana 10'},
+      {time:'Lunch', text:'Free lunch · walk-in Panzano or picnic from local deli'},
+      {time:'Afternoon', text:'Pool at the villa'},
+      {time:'Dinner', text:'Walk-in Panzano · see Eats tab'},
+    ]
+  },
+  {
+    id:10, date:'2026-05-11', day:'Monday', city:'Tuscany', label:'Wine + Volpaia',
+    tags:['Wine','Tuscany'],
+    items:[
+      {time:'Morning', text:'<strong>Tenuta degli Dei</strong> wine tasting · awaiting confirmation · Roberto Cavalli estate'},
+      {time:'Lunch', text:'Drive to <strong>Volpaia</strong> (~25 min) · medieval village · call ahead +39 0577 738001'},
+      {time:'Late PM', text:'<strong>Le Fonti</strong> walk-in wine tasting · Mon–Fri only'},
+      {time:'Dinner', text:'<strong>Il Vescovino</strong> · walk-in · terrace views'},
+    ]
+  },
+  {
+    id:11, date:'2026-05-12', day:'Tuesday', city:'Tuscany → Praiano', label:'Tuscany → Praiano',
+    tags:['Travel','Praiano'],
+    items:[
+      {time:'8:15 AM', text:'Leave villa'},
+      {time:'10:00 AM', text:'Return <strong>Avis car</strong> · Florence SMN'},
+      {time:'10:48 AM', text:'<strong>FR 9409</strong> Florence → Naples · Chad Car 2 17A · Megan Car 2 17B · PNR LFDX7N'},
+      {time:'2:03 PM', text:'Arrive Naples Centrale'},
+      {time:'2:40 PM', text:'<strong>Welcome Pickups</strong> · Exit Track 19 · Order #w-6171888-1'},
+      {time:'~4:30 PM', text:'Arrive <strong>Hotel Tramonto d\'Oro</strong> · Via G. Capriglione 119 · Check-in after 3pm'},
+      {time:'Dinner', text:'Walk-in Praiano · see Eats tab'},
+    ]
+  },
+  {
+    id:12, date:'2026-05-13', day:'Wednesday', city:'Praiano', label:'Boat Day',
+    tags:['Boat','Praiano'],
+    items:[
+      {time:'8:45 AM', text:'Hotel shuttle to Marina di Praia'},{time:'9:00 AM', text:'<strong>Private boat tour</strong> · Paglia Charter · $770 paid · half day'},
+      {time:'~1:00 PM', text:'Back at marina · lunch near Marina di Praia'},
+      {time:'Afternoon', text:'Rest · hotel terrace'},
+      {time:'Evening', text:'Walk-in dinner · see Eats tab'},
+    ]
+  },
+  {
+    id:13, date:'2026-05-14', day:'Thursday', city:'Praiano', label:'Slow Day + Kasai',
+    tags:['Praiano'],
+    items:[
+      {time:'Morning', text:'Slow morning · explore Praiano village'},
+      {time:'12:30 PM', text:'<strong>Il Pirata</strong> · Marina di Praia · lunch at the beach club cove'},
+      {time:'Afternoon', text:'Rest · hotel terrace · sunset ~8:15 PM'},
+      {time:'7:00 PM', text:'<strong>Kasai</strong> · Via Umberto I 84 · Terrace confirmed · baby noted'},
+    ]
+  },
+  {
+    id:14, date:'2026-05-15', day:'Friday', city:'Praiano → Rome', label:'Praiano → Rome',
+    tags:['Travel','Rome'],
+    items:[
+      {time:'10:30 AM', text:'<strong>Welcome Pickups</strong> · Via G. Capriglione 119 · Order #w-6171888-2'},
+      {time:'12:30 PM', text:'<strong>FR 9638</strong> Naples → Roma Termini · Megan Car 2 17B · Chad Car 2 17A · PNR V3USV5'},
+      {time:'1:40 PM', text:'Arrive Rome · Check in Via del Corso 504 · Host Denia'},
+      {time:'Dinner', text:'Final night · walk-in near Spanish Steps · make it good'},
+    ]
+  },
+  {
+    id:15, date:'2026-05-16', day:'Saturday', city:'Home', label:'Fly Home',
+    tags:['Travel'],
+    items:[
+      {time:'7:30 AM', text:'<strong>Welcome Pickups</strong> · Via del Corso 504 · Order #w-6182226 · Code 754484'},
+      {time:'Check out', text:'By 10:00 AM'},
+      {time:'FCO', text:'Check in · fly home'},
+    ]
+  },
+];
+
+var BOOKINGS = [
+  // URGENT - still to do
+  {id:'bk1', status:'urgent', cat:'experience', name:'Uffizi Gallery · Timed Entry', date:'May 6', meta:'Book morning-of at 8:00 AM on uffizi.it', conf:'', link:'https://uffizi.it'},
+  {id:'bk2', status:'urgent', cat:'restaurant', name:'La Reggia degli Etruschi', date:'May 8 · 7:00 PM', meta:'Fiesole · Awaiting confirmation', conf:'', link:''},
+  {id:'bk3', status:'confirmed', cat:'restaurant', name:'Solociccia · Skipping', date:'N/A', meta:'Decided to skip', conf:'N/A', link:''},
+  {id:'bk4', status:'confirmed', cat:'restaurant', name:'Officina della Bistecca', date:'May 9 · 12:00 PM', meta:'Dario Cecchini · CASH ONLY · Via XX Luglio 11, Panzano', conf:'Confirmed', link:'https://dariocecchini.com'},
+  {id:'bk5', status:'urgent', cat:'experience', name:'Tenuta degli Dei · Wine Tasting', date:'May 11', meta:'Awaiting confirmation · winedering.com', conf:'', link:'https://winedering.com'},
+  {id:'bk6', status:'confirmed', cat:'admin', name:'IDP · International Driving Permit', date:'Done ✓', meta:'In hand · Required for Avis car May 9–12', conf:'Secured ✓', link:''},
+  // CONFIRMED - accommodations
+  {id:'bk7', status:'confirmed', cat:'accommodation', name:'Rome Airbnb', date:'May 2–5', meta:'Via del Cancello 20 · Hosts Maurizio & Fabio · Stairs only', conf:'HMWM2S5JZS', link:''},
+  {id:'bk8', status:'confirmed', cat:'accommodation', name:'Florence Airbnb', date:'May 5–9', meta:'Via dei Ramaglianti 8, Oltrarno · Host Emma', conf:'HMJ8A8JRHK', link:''},
+  {id:'bk9', status:'confirmed', cat:'accommodation', name:'Tuscany Villa La Petraia', date:'May 9–12', meta:'Via Giovanni da Verrazzano 32, Panzano · John & Christine', conf:'HMCMAF4WS8', link:''},
+  {id:'bk10', status:'confirmed', cat:'accommodation', name:'Hotel Tramonto d\'Oro · Praiano', date:'May 12–15', meta:'Via G. Capriglione 119 · Balance due May 5', conf:'2026031946983701', link:''},
+  {id:'bk11', status:'confirmed', cat:'accommodation', name:'Rome Final Night Airbnb', date:'May 15–16', meta:'Via del Corso 504 · Host Denia', conf:'HMCMAF4WS8', link:''},
+  // CONFIRMED - transport
+  {id:'bk12', status:'confirmed', cat:'transport', name:'FCO → Rome Transfer', date:'May 2 · 10:45 AM', meta:'Transfeero · Van Standard · €100.24 paid', conf:'#78480259', link:''},
+  {id:'bk13', status:'confirmed', cat:'transport', name:'Rome → Florence Train', date:'May 5 · 1:10 PM', meta:'FR 9584 · Chad 10D · Megan 9D', conf:'SKGR85', link:''},
+  {id:'bk14', status:'confirmed', cat:'transport', name:'Florence ↔ Bologna Trains', date:'May 7', meta:'FR 9902 out · FR 9425 return 4:52 PM', conf:'T62KJS', link:''},
+  {id:'bk15', status:'confirmed', cat:'transport', name:'Florence → Naples Train', date:'May 12 · 10:48 AM', meta:'FR 9409 · Chad 17A · Megan 17B', conf:'LFDX7N', link:''},
+  {id:'bk16', status:'confirmed', cat:'transport', name:'Naples → Praiano Transfer', date:'May 12 · 2:40 PM', meta:'Welcome Pickups · Exit Track 19', conf:'#w-6171888-1', link:''},
+  {id:'bk17', status:'confirmed', cat:'transport', name:'Praiano → Naples Transfer', date:'May 15 · 10:30 AM', meta:'Welcome Pickups · Via G. Capriglione 119', conf:'#w-6171888-2', link:''},
+  {id:'bk18', status:'confirmed', cat:'transport', name:'Naples → Rome Train', date:'May 15 · 12:30 PM', meta:'FR 9638 · Megan 17B · Chad 17A', conf:'V3USV5', link:''},
+  {id:'bk19', status:'confirmed', cat:'transport', name:'Rome → FCO Transfer', date:'May 16 · 7:30 AM', meta:'Welcome Pickups · Via del Corso 504 · Code 754484', conf:'#w-6182226', link:''},
+  {id:'bk20', status:'confirmed', cat:'transport', name:'Avis Rental Car · Florence', date:'May 9–12', meta:'Florence SMN · SUV Automatic · $266.24 prepaid · IDP required', conf:'#11104373US0', link:''},
+  // CONFIRMED - experiences + restaurants
+  {id:'bk21', status:'confirmed', cat:'experience', name:'Taste Bologna Food Tour', date:'May 7 · 10:00 AM', meta:'Classic 4hr tour · €193.42 · ends ~2pm', conf:'Peek.com', link:''},
+  {id:'bk22', status:'confirmed', cat:'experience', name:'Private Boat Tour · Praiano', date:'May 13 · Hotel shuttle 8:45 AM', meta:'Paglia Charter · $770 paid · half day · Marina di Praia', conf:'Auth 05532I', link:''},
+  {id:'bk23', status:'confirmed', cat:'restaurant', name:'Trattoria Mario · Florence', date:'May 6 · 12:00 PM', meta:'Arrive 11:30 AM · Via Rosina 2 · CASH ONLY · communal tables', conf:'Confirmed', link:''},
+  {id:'bk24', status:'confirmed', cat:'restaurant', name:'Kasai · Praiano', date:'May 14 · 7:00 PM', meta:'Via Umberto I 84 · Terrace (esterno) · baby noted', conf:'Confirmed', link:''},
+  {id:'bk25', status:'confirmed', cat:'restaurant', name:'Il Pirata · Praiano', date:'May 12 · Dinner TBC', meta:'Awaiting final time confirmation after date change from May 13', conf:'Pending time', link:''},
+  // PENDING - admin
+  {id:'bk26', status:'confirmed', cat:'admin', name:'Avis Infant Seat', date:'Done ✓', meta:'Confirmed · Florence SMN · May 9–12', conf:'Confirmed ✓', link:''},
+  {id:'bk27', status:'pending', cat:'admin', name:'Notify Bank of Italy Travel', date:'Before May 1', meta:'Call to avoid card blocks', conf:'', link:''},
+  {id:'bk28', status:'pending', cat:'admin', name:'Set Up International Cell Service', date:'By April 18', meta:'2 weeks before departure', conf:'', link:''},
+  {id:'bk29', status:'confirmed', cat:'admin', name:'Download Offline Google Maps', date:'Done ✓', meta:'Rome, Florence, Tuscany, Amalfi Coast', conf:'Downloaded ✓', link:''},
+  {id:'bk30', status:'pending', cat:'admin', name:'Order Diapers', date:'Before May 1', meta:'~120+ for 14 nights', conf:'', link:''},
+  {id:'bk31', status:'confirmed', cat:'admin', name:'Vacuum Seal Bags', date:'Done ✓', meta:'Ordered · for packing + bringing back wine and food', conf:'Ordered ✓', link:''},
+  {id:'bk32', status:'pending', cat:'admin', name:'Volpaia Osteria · Confirm Open', date:'Before May 11', meta:'Call +39 0577 738001 to confirm open May 11', conf:'', link:'tel:+390577738001'},
+];
+
+var RESTAURANTS = {
+  confirmed: [
+    {name:'Trattoria Mario', night:'May 6 · Lunch', city:'florence', time:'12:00 PM (arrive 11:30)', address:'Via Rosina 2, Florence', conf:'Confirmed reservation', cancel:'N/A', payment:'CASH ONLY', notes:'Communal tables · order bistecca Fiorentina · one of Florence\'s most beloved lunch spots', order:'Bistecca Fiorentina, ribollita'},
+    {name:'La Reggia degli Etruschi', night:'May 8 · Dinner', city:'florence', time:'7:00 PM', address:'Via San Francesco 18, Fiesole', conf:'Awaiting confirmation', cancel:'Call if canceling', payment:'Card OK', notes:'Taxi from Oltrarno ~€25 · 20 min · ask restaurant to call return taxi · panoramic terrace over Florence', order:'Truffle pasta, bistecca Fiorentina'},
+    {name:'Officina della Bistecca', night:'May 9 · Lunch', city:'tuscany', time:'12:00 PM', address:'Via XX Luglio 11, Panzano in Chianti', conf:'Confirmed', cancel:'24hr notice', payment:'CASH ONLY', notes:'Dario Cecchini · premium bistecca Fiorentina experience · arrive hungry', order:'Bistecca Fiorentina — the whole point'},
+    ,
+    {name:'Tenuta degli Dei', night:'May 11 · Morning', city:'tuscany', time:'TBC', address:'Panzano in Chianti', conf:'Awaiting confirmation', cancel:'Contact winedering.com', payment:'Card OK', notes:'Roberto Cavalli estate · horses · spectacular property', order:'Full tasting flight'},
+    {name:'Il Pirata', night:'May 14 · Lunch', city:'praiano', time:'Lunch', address:'Marina di Praia, Praiano', conf:'Confirmed', cancel:'6-day cancel policy', payment:'Card OK', notes:'Beach club right on the cove · best in full midday sun · stunning setting', order:'Spaghetti alle vongole, fresh catch of the day'},
+    {name:'Kasai', night:'May 14 · Dinner', city:'praiano', time:'7:00 PM', address:'Via Umberto I 84, Praiano', conf:'Confirmed · terrace (esterno) · baby noted', cancel:'Contact restaurant', payment:'Card OK', notes:'Modern Amalfi Coast cuisine · rooftop terrace · views are the whole experience', order:'Fresh seafood, local wine'},
+  ],
+  walkin: [
+    // ROME
+    {name:'Da Enzo al 29', night:'May 3 · Rome', city:'rome', walk:'10 min from apartment', desc:'Old-school Roman trattoria, absolute local favorite. Tiny, loud, perfect cacio e pepe. Gets packed — arrive when they open at 7pm.', order:'Cacio e pepe, coda alla vaccinara, tiramisù'},
+    {name:'Tonnarello', night:'May 3 · Rome', city:'rome', walk:'8 min from apartment', desc:'Lively Trastevere institution with outdoor terrace on a beautiful piazza. Classic Roman pasta, great atmosphere for a first night. Walk-in friendly.', order:'Spaghetti alla gricia, tonnarello cacio e pepe'},
+    {name:'Popi Popi', night:'May 3 · Rome', city:'rome', walk:'12 min', desc:'Pizza and pasta restaurant — you can\'t book ahead, arrive 20 min early and give your name. Great for a group, very baby-friendly, big menu.', order:'Roman thin-crust pizza, any pasta'},
+    {name:'Lilli', night:'May 4 · Rome', city:'rome', walk:'5 min from apartment', desc:'Founded 1969, family-run, locals only. Simple perfect Roman classics — amatriciana and gricia made the right way. Quiet street near Piazza Navona.', order:'Amatriciana, gricia, artichokes when in season'},
+    {name:'Ditirambo', night:'May 4 · Rome', city:'rome', walk:'8 min', desc:'Near Campo de\' Fiori with great Roman menu. Can book online, opens early for dinner. Lively atmosphere, English-speaking staff.', order:'Roman classics, excellent pasta'},
+    {name:'Da Teo', night:'May 4 · Rome', city:'rome', walk:'15 min', desc:'Charming family-run spot on a lovely piazza. Locals love it. Best homemade ravioli ricotta e spinaci in Rome. Always busy — arrive early.', order:'Ravioli ricotta e spinaci, secondi'},
+    // FLORENCE
+    {name:'Trattoria La Casalinga', night:'May 5 · Florence first night', city:'florence', walk:'3 min from apartment', desc:'Steps from Piazza Santo Spirito, beloved by locals for decades. Simple, cheap, excellent. Sometimes you can walk in right at 7pm opening. Very baby-friendly.', order:'Ribollita, bistecca, daily specials'},
+    {name:'Trattoria Sabatino', night:'May 5 · Florence first night', city:'florence', walk:'8 min', desc:'No reservations, no-frills, loved by everyone. Line outside is part of the charm. Panzanella salad is unmissable if available. Cheapest good food in Oltrarno.', order:'Panzanella salad, pasta del giorno'},
+    {name:'Alla Vecchia Bettola', night:'May 6 · Florence', city:'florence', walk:'10 min from apartment', desc:'Classic Florentine trattoria. Great wine list, hearty food. One of the best places for pappardelle with wild boar in the city. Walk-in usually fine.', order:'Pappardelle al cinghiale, bistecca'},
+    {name:'Buca dell\'Orafo', night:'May 6 · Florence', city:'florence', walk:'15 min — near Ponte Vecchio', desc:'Tourist-adjacent location but genuinely excellent food. Great for after Uffizi. Try the ribollita and anything with truffles. Views of Ponte Vecchio.', order:'Ribollita, truffle pasta, bistecca Fiorentina'},
+    // TUSCANY
+    {name:'Dario Doc', night:'May 10 · Tuscany', city:'tuscany', walk:'In Panzano village', desc:'Dario Cecchini\'s casual wine bar and sandwich shop. More relaxed than Solociccia or Officina. Great for an evening glass of Chianti with charcuterie.', order:'Charcuterie, Chianti wine, anything Dario recommends'},
+    {name:'SassoliniVinaria', night:'May 10 · Tuscany', city:'tuscany', walk:'Panzano', desc:'Local wine bar in the village. Casual, walk-in, perfect for a low-key evening after the big Officina lunch. Good selection of local Chiantis.', order:'Local Chianti, cheese board'},
+    {name:'Il Vescovino', night:'May 11 · Tuscany', city:'tuscany', walk:'Panzano', desc:'Lovely terrace with great views over the valley. Walk-in fine on Monday evenings. Tuscan classics done well — great way to spend the last Tuscany night.', order:'Pasta, grilled meat, local wine'},
+    // PRAIANO
+    {name:'Trattoria San Gennaro', night:'May 12 · Praiano', city:'praiano', walk:'5 min from hotel', desc:'Family-run trattoria near the basilica with views of Positano and the sea. Pizza, pasta, Italian classics made with love. Casual and welcoming — perfect first night.', order:'Scialatielli pasta, fresh fish, Amalfi lemon dessert'},
+    {name:'Km0 Praiano', night:'May 12 · Praiano', city:'praiano', walk:'8 min from hotel', desc:'Farm-to-table philosophy, zero-kilometer sourcing, stylish coastal feel. Praised for fresh seafood and the lemon prawn dish specifically. Smart casual.', order:'Lemon prawns, fresh catch, Angus carpaccio to start'},
+    {name:'La Strada', night:'May 12 · Praiano', city:'praiano', walk:'5 min', desc:'Casual and unforgettable — right in the center of Praiano with sea views. Relaxed atmosphere, locally sourced, great for arrival night.', order:'Whatever they recommend fresh that day'},
+    // ROME FINAL NIGHT
+    {name:'Fraschetta di Mastai', night:'May 15 · Rome final night', city:'rome', walk:'Near Spanish Steps area', desc:'City-style fraschetta with porchetta as the star. Waiters yell across the room and break into song. Order porchetta, pasta carbonara, and tiramisu in a jar. House wine in a tumbler.', order:'Porchetta, carbonara, tiramisu in a jar'},
+    {name:'Lilli', night:'May 15 · Rome final night', city:'rome', walk:'10 min from Via del Corso', desc:'The same trusted spot near Piazza Navona. Perfect send-off dinner — simple, perfect Roman food you\'ll be dreaming about on the flight home.', order:'Amatriciana, gricia, anything seasonal'},
+  ]
+};
+
+var PACKING_ITEMS = [
+  // DOCS
+  {id:1,cat:'docs',name:'Both Adult Passports',note:'Valid through Nov 2026 ✓'},
+  {id:2,cat:'docs',name:'Baby Passport',note:'Valid ✓'},
+  {id:3,cat:'docs',name:'IDP · International Driving Permit',note:'Get from AAA · required for Avis May 9–12 · takes 5–10 days'},
+  {id:4,cat:'docs',name:'All E-Tickets Offline',note:'6 trains · 3 Welcome Pickups · Transfeero FCO · Taste Bologna · boat'},
+  {id:5,cat:'docs',name:'Euros · Cash',note:'Pull from ATM at FCO · Mario + Solociccia are cash only'},
+  {id:6,cat:'docs',name:'All Accommodation Confirmations',note:'5 Airbnbs + Hotel Tramonto d\'Oro · screenshot each'},
+  {id:7,cat:'docs',name:'Travel Insurance Cards',note:'Include infant on policy'},
+  {id:8,cat:'docs',name:'Avis Reservation',note:'Conf #11104373US0 · Chad McNabb · May 9–12 · Florence SMN'},
+  {id:9,cat:'docs',name:'Credit Cards × 2',note:'Notify bank before departure · backup card'},
+  // PUMPING
+  {id:10,cat:'pump',name:'Breast Pump',note:'CARRY-ON always · confirm 100–240V dual voltage'},
+  {id:11,cat:'pump',name:'Universal Power Adapter × 2',note:'Italy Type F/L · one dedicated to pump'},
+  {id:12,cat:'pump',name:'Pump Parts × 2 full sets',note:'Flanges, valves, membranes, tubing, backflow protectors'},
+  {id:13,cat:'pump',name:'Wearable Pump (Elvie/Willow)',note:'Game changer for sightseeing days'},
+  {id:14,cat:'pump',name:'Milk Storage Bags × 60+',note:'14 nights · multiple sessions per day'},
+  {id:15,cat:'pump',name:'Cooler Bag + Ice Packs',note:'Travel days and boat day'},
+  {id:16,cat:'pump',name:'Bottles × 6',note:'For stored milk and feeding'},
+  {id:17,cat:'pump',name:'Bottle Brush + Travel Drying Rack',note:'Compact collapsible'},
+  {id:18,cat:'pump',name:'Nursing Cover / Scarf',note:'For pumping in public · doubles as sun shade'},
+  {id:19,cat:'pump',name:'Breast Pads × 40+',note:'Disposable · don\'t underpack'},
+  {id:20,cat:'pump',name:'Nipple Cream / Lanolin',note:''},
+  {id:21,cat:'pump',name:'Hands-Free Pumping Bra × 2',note:''},
+  {id:22,cat:'pump',name:'Dish Soap (travel size)',note:'For washing pump parts'},
+  // BABY
+  {id:23,cat:'baby',name:'Diapers',note:'~120+ · buy extras locally'},
+  {id:24,cat:'baby',name:'Baby Wipes × 4 packs',note:'1000 uses beyond diaper changes'},
+  {id:25,cat:'baby',name:'Diaper Rash Cream',note:''},
+  {id:26,cat:'baby',name:'Baby Carrier / Wrap',note:'Essential — Fiesole hill, cobblestones, churches, boat day'},
+  {id:27,cat:'baby',name:'Compact Travel Stroller',note:'Compact fold crucial for trains + restaurants'},
+  {id:28,cat:'baby',name:'Portable Sound Machine',note:'Use every single night across 6 different beds'},
+  {id:29,cat:'baby',name:'Infant Sunscreen SPF 50+',note:'Reapply every 90 min on boat day'},
+  {id:30,cat:'baby',name:'Sun Hat for Baby',note:'Wide brim · 4 hours on open water May 13'},
+  {id:31,cat:'baby',name:'Baby Clothes × 12 outfits',note:'1–2 changes per day · layers for Tuscany evenings'},
+  {id:32,cat:'baby',name:'Baby Pajamas × 5',note:''},
+  {id:33,cat:'baby',name:'Sleep Sack',note:'Consistent sleep cue across 6 different beds'},
+  {id:34,cat:'baby',name:'Portable Changing Pad',note:'Italian restaurants often lack changing tables'},
+  {id:35,cat:'baby',name:'Infant Paracetamol / Tylenol',note:'Bring from home — dosing in English'},
+  {id:36,cat:'baby',name:'Baby Thermometer',note:''},
+  {id:37,cat:'baby',name:'Saline Nasal Drops',note:'Plane congestion + dry hotel air'},
+  {id:38,cat:'baby',name:'Pacifiers × 3',note:'One will get dropped in Rome'},
+  {id:39,cat:'baby',name:'Small Baby Toys',note:'Restaurants, trains · keep lightweight'},
+  {id:40,cat:'baby',name:'Portable Blackout Shade',note:'Bright Airbnbs + Praiano hotel'},
+  {id:41,cat:'baby',name:'Baby Nail Clippers',note:'14 nights is a long time'},
+  // MEGAN
+  {id:42,cat:'megan',name:'One Dressy Outfit',note:'Kasai May 14 + La Reggia May 8 · smart casual'},
+  {id:43,cat:'megan',name:'Everyday Casual Outfits × 7',note:'Mix-and-match · vacuum seal'},
+  {id:44,cat:'megan',name:'Modest Layer for Churches',note:'Scarf or cardigan · shoulders + knees covered'},
+  {id:45,cat:'megan',name:'Swimsuit',note:'Boat day May 13 + Tuscany villa pool May 10'},
+  {id:46,cat:'megan',name:'Comfortable Walking Shoes',note:'Break in before the trip — cobblestones are brutal'},
+  {id:47,cat:'megan',name:'Sandals / Evening Shoes',note:'Dinners and easier days'},
+  {id:48,cat:'megan',name:'Light Jacket',note:'Tuscany evenings, Fiesole, Praiano sea breeze'},
+  {id:49,cat:'megan',name:'Pajamas × 2',note:''},
+  {id:50,cat:'megan',name:'Underwear × 10',note:''},
+  {id:51,cat:'megan',name:'Nursing-Friendly Bras × 3',note:''},
+  {id:52,cat:'megan',name:'Skincare Routine',note:'SPF moisturizer daily · travel sizes'},
+  {id:53,cat:'megan',name:'Sunscreen SPF 30+ (face)',note:'Strong May sun on the coast'},
+  {id:54,cat:'megan',name:'Makeup (minimal)',note:'Concealer, mascara, tinted balm'},
+  {id:55,cat:'megan',name:'Medications & Vitamins',note:'Prescriptions × 14 days + buffer · postpartum vitamins'},
+  {id:56,cat:'megan',name:'Hair Accessories',note:'Easy updo for hot days'},
+  {id:57,cat:'megan',name:'Cross-Body Bag',note:'Pickpocket deterrent in Rome · keep phone + wallet inside'},
+  {id:58,cat:'megan',name:'Feminine Hygiene Products',note:'Bring from home — Italian brands vary'},
+  // CHAD
+  {id:59,cat:'chad',name:'One Smart-Casual Outfit',note:'Kasai May 14 + La Reggia May 8'},
+  {id:60,cat:'chad',name:'Everyday Casual Outfits × 7',note:'Mix-and-match · vacuum seal'},
+  {id:61,cat:'chad',name:'Modest Shirt for Churches',note:'Covered shoulders · no tank tops at Duomo'},
+  {id:62,cat:'chad',name:'Swimsuit',note:'Boat day May 13 + Tuscany pool May 10'},
+  {id:63,cat:'chad',name:'Comfortable Walking Shoes',note:'Broken in — cobblestones daily'},
+  {id:64,cat:'chad',name:'Sandals',note:'Evenings + relaxed days'},
+  {id:65,cat:'chad',name:'Light Jacket',note:'Tuscany evenings, Praiano sea breeze'},
+  {id:66,cat:'chad',name:'Pajamas × 2',note:''},
+  {id:67,cat:'chad',name:'Underwear × 10',note:''},
+  {id:68,cat:'chad',name:'Sunscreen SPF 30+',note:'Boat day especially'},
+  {id:69,cat:'chad',name:'Medications & Vitamins',note:'Prescriptions × 14 days + buffer'},
+  {id:70,cat:'chad',name:'Belt + Watch',note:'For nicer dinners'},
+  {id:71,cat:'chad',name:'Razor / Toiletries',note:'Shaving, deodorant, cologne'},
+  // SHARED
+  {id:72,cat:'shared',name:'Vacuum Seal Bags',note:'Pack clothes + bring back wine, Parmigiano, olive oil'},
+  {id:73,cat:'shared',name:'Reusable Water Bottles × 2',note:'Tap water safe · Rome has free street fountains'},
+  {id:74,cat:'shared',name:'Compact Umbrella',note:'May showers in Tuscany + Praiano'},
+  {id:75,cat:'shared',name:'Laundry Detergent Sheets',note:'Most Airbnbs have a washer · do laundry once mid-trip'},
+  {id:76,cat:'shared',name:'First Aid Kit',note:'Bandaids, ibuprofen, antidiarrheal, antihistamine, motion sickness for boat'},
+  {id:77,cat:'shared',name:'Hand Sanitizer × 2',note:'Museums, trains, baby hands'},
+  {id:78,cat:'shared',name:'Travel Snacks',note:'Flight + all train days · baby snacks + adult energy bars'},
+  {id:79,cat:'shared',name:'Small Padlocks × 2',note:'Checked luggage'},
+  {id:80,cat:'shared',name:'AirTags × 2',note:'One per checked bag'},
+  {id:81,cat:'shared',name:'Sunglasses × 2',note:'Both adults'},
+  {id:82,cat:'shared',name:'Lip Balm with SPF',note:''},
+  // TECH
+  {id:83,cat:'tech',name:'iPhone Chargers × 2',note:'One each'},
+  {id:84,cat:'tech',name:'Portable Battery Pack',note:'Full days out · keep topped up nightly'},
+  {id:85,cat:'tech',name:'International Cell Plan Active',note:'Set up 2 weeks before departure'},
+  {id:86,cat:'tech',name:'Offline Google Maps Downloaded',note:'Rome, Florence, Tuscany, Amalfi Coast'},
+  {id:87,cat:'tech',name:'Headphones / AirPods × 2',note:'Flight + train rides'},
+  {id:88,cat:'tech',name:'Camera + Extra Memory Cards',note:'Optional but you\'ll regret not having it'},
+];
+
+var PACKING_CATS = {
+  docs:{label:'Documents & Money', emoji:'📄'},
+  pump:{label:'Pumping & Feeding', emoji:'🍼'},
+  baby:{label:'Baby', emoji:'👶'},
+  megan:{label:'Megan', emoji:'👩'},
+  chad:{label:'Chad', emoji:'👨'},
+  shared:{label:'Shared Gear', emoji:'🎒'},
+  tech:{label:'Tech', emoji:'📱'},
+};
+
+var DOCS_DATA = [
+  {group:'Accommodation', items:[
+    {name:'Rome Airbnb', rows:[['Conf','HMWM2S5JZS'],['Dates','May 2–5'],['Address','Via del Cancello 20, Rome'],['Hosts','Maurizio & Fabio'],['Check-in','After 3:00 PM'],['Note','Stairs only — no elevator']]},
+    {name:'Florence Airbnb', rows:[['Conf','HMJ8A8JRHK'],['Dates','May 5–9'],['Address','Via dei Ramaglianti 8, Oltrarno'],['Host','Emma'],['Paid','$1,541.21 paid']]},
+    {name:'Villa La Petraia · Tuscany', rows:[['Conf','HMCMAF4WS8'],['Dates','May 9–12'],['Address','Via Giovanni da Verrazzano 32, Panzano'],['Hosts','John & Christine · +39 333 959 1881'],['Due','$599.06 due Apr 24']]},
+    {name:'Hotel Tramonto d\'Oro · Praiano', rows:[['Conf','2026031946983701'],['Dates','May 12–15'],['Address','Via G. Capriglione 119, Praiano'],['Total','€2,493'],['Due','Balance due May 5']]},
+    {name:'Rome Final Night Airbnb', rows:[['Conf','(see Airbnb app)'],['Dates','May 15–16'],['Address','Via del Corso 504'],['Host','Denia · +39 333 585 4915'],['Check-in','After 1:00 PM'],['Paid','$295.41 paid']]},
+  ]},
+  {group:'Transport', items:[
+    {name:'FCO → Rome Transfer', rows:[['Conf','#78480259'],['Date','May 2 · 10:45 AM pickup'],['Provider','Transfeero · Van Standard'],['Paid','€100.24 paid']]},
+    {name:'Rome → Florence Train', rows:[['PNR','SKGR85'],['Train','FR 9584 · 13:10 → 14:46'],['Seats','Chad Car 3 10D · Megan Car 3 9D']]},
+    {name:'Florence ↔ Bologna Trains', rows:[['PNR','T62KJS'],['Out','FR 9902 (morning)'],['Return','FR 9425 · Bologna 16:52 → Florence']]},
+    {name:'Florence → Naples Train', rows:[['PNR','LFDX7N'],['Train','FR 9409 · 10:48 → 14:03'],['Seats','Chad Car 2 17A · Megan Car 2 17B']]},
+    {name:'Naples → Praiano Transfer', rows:[['Order','#w-6171888-1'],['Date','May 12 · 2:40 PM'],['Pickup','Naples Centrale · exit Track 19']]},
+    {name:'Praiano → Naples Transfer', rows:[['Order','#w-6171888-2'],['Date','May 15 · 10:30 AM'],['Pickup','Via G. Capriglione 119']]},
+    {name:'Naples → Rome Train', rows:[['PNR','V3USV5'],['Train','FR 9638 · 12:30 → 13:40'],['Seats','Megan Car 2 17B · Chad Car 2 17A']]},
+    {name:'Rome → FCO Transfer', rows:[['Order','#w-6182226'],['Code','754484'],['Date','May 16 · 7:30 AM'],['Pickup','Via del Corso 504']]},
+    {name:'Avis Rental Car', rows:[['Conf','#11104373US0'],['Driver','Chad McNabb'],['Dates','May 9–12 · Florence SMN'],['Car','SUV Automatic'],['Paid','$266.24 prepaid'],['Note','IDP required!']]},
+  ]},
+  {group:'Experiences', items:[
+    {name:'Taste Bologna Food Tour', rows:[['Date','May 7 · 10:00 AM'],['Duration','4 hours · ends ~2pm'],['Cost','€193.42 via Peek.com']]},
+    {name:'Private Boat Tour', rows:[['Date','May 13 · 9:00 AM'],['Provider','plaghiacharter.it'],['Auth','05532I'],['Paid','€650 · Visa 2800'],['Conf to','messagethemcnabbs@gmail.com']]},
+  ]},
+  {group:'Emergency Contacts', emergency:true, items:[
+    {name:'US Embassy Rome', desc:'American Citizens Services', number:'+39 06 4674 1'},
+    {name:'Italian Emergency', desc:'Police / Ambulance / Fire', number:'112'},
+    {name:'Avis Florence Roadside', desc:'Rental car assistance', number:'+39 342 066 9540'},
+    {name:'Welcome Pickups', desc:'Transfer support', number:'+30 211 102 7374'},
+    {name:'Maurizio & Fabio (Rome host)', desc:'Via del Cancello 20', number:'(see Airbnb)'},
+    {name:'John & Christine (Villa hosts)', desc:'Villa La Petraia, Panzano', number:'+39 333 959 1881'},
+    {name:'Denia (Rome final host)', desc:'Via del Corso 504', number:'+39 333 585 4915'},
+    {name:'Hotel Tramonto d\'Oro', desc:'Praiano hotel', number:'(see hotel confirmation)'},
+  ]},
+];
+
+
+var CONFIRMATIONS = [
+  {group:'Accommodation', items:[
+    {name:'Rome Airbnb', dates:'May 2–5', rows:[
+      ['Conf','HMWM2S5JZS'],['Address','Via del Cancello 20, Rome'],
+      ['Hosts','Maurizio & Fabio'],['Check-in','After 3:00 PM'],
+      ['Check-out','May 5 · 11:00 AM'],['Paid','$1,089.35'],['Note','Stairs only — no elevator'],
+    ]},
+    {name:'Florence Airbnb', dates:'May 5–9', rows:[
+      ['Conf','HMJ8A8JRHK'],['Address','Via dei Ramaglianti 8, Oltrarno'],
+      ['Host','Emma'],['Check-in','After 3:00 PM'],['Check-out','May 9 · 11:00 AM'],
+      ['Paid','$1,541.21 paid in full'],
+    ]},
+    {name:'Villa La Petraia · Tuscany', dates:'May 9–12', rows:[
+      ['Conf','HMCMAF4WS8'],['Address','Via Giovanni da Verrazzano 32, Panzano in Chianti'],
+      ['Hosts','John & Christine'],['Phone','+39 333 959 1881'],
+      ['Check-in','After 4:00 PM'],['Check-out','May 12 · 10:00 AM'],
+      ['Due','$599.06 due Apr 24'],
+    ]},
+    {name:"Hotel Tramonto d'Oro · Praiano", dates:'May 12–15', rows:[
+      ['Conf','2026031946983701'],['Address','Via G. Capriglione 119, Praiano'],
+      ['Check-in','After 3:00 PM'],['Check-out','May 15 · 10:00 AM'],
+      ['Total','€2,493'],['Balance','Due May 5'],
+    ]},
+    {name:'Rome Final Night Airbnb', dates:'May 15–16', rows:[
+      ['Address','Via del Corso 504, Rome'],['Host','Denia'],
+      ['Phone','+39 333 585 4915'],['Check-in','After 1:00 PM'],
+      ['Check-out','May 16 · 10:00 AM'],['Paid','$295.41 paid in full'],
+    ]},
+  ]},
+  {group:'Transport', items:[
+    {name:'FCO → Rome Transfer', dates:'May 2', rows:[
+      ['Conf','#78480259'],['Provider','Transfeero · Van Standard'],
+      ['Pickup','10:45 AM at FCO'],['Paid','€100.24 paid'],
+    ]},
+    {name:'Rome → Florence · FR 9584', dates:'May 5', rows:[
+      ['PNR','SKGR85'],['Departs','Roma Termini 13:10'],['Arrives','Firenze SMN 14:46'],
+      ['Seats','Chad Car 3 10D · Megan Car 3 9D'],
+    ]},
+    {name:'Florence ↔ Bologna', dates:'May 7', rows:[
+      ['PNR','T62KJS'],['Out','FR 9902 · early morning'],
+      ['Return','FR 9425 · Bologna 16:52 → Florence ~17:30'],
+    ]},
+    {name:'Florence → Naples · FR 9409', dates:'May 12', rows:[
+      ['PNR','LFDX7N'],['Departs','Florence SMN 10:48'],['Arrives','Naples 14:03'],
+      ['Seats','Chad Car 2 17A · Megan Car 2 17B'],
+    ]},
+    {name:'Naples → Praiano Transfer', dates:'May 12', rows:[
+      ['Order','#w-6171888-1'],['Pickup','2:40 PM · Naples Centrale exit Track 19'],
+    ]},
+    {name:'Praiano → Naples Transfer', dates:'May 15', rows:[
+      ['Order','#w-6171888-2'],['Pickup','10:30 AM · Via G. Capriglione 119'],
+    ]},
+    {name:'Naples → Rome · FR 9638', dates:'May 15', rows:[
+      ['PNR','V3USV5'],['Departs','Naples 12:30'],['Arrives','Roma Termini 13:40'],
+      ['Seats','Megan Car 2 17B · Chad Car 2 17A'],
+    ]},
+    {name:'Rome → FCO Transfer', dates:'May 16', rows:[
+      ['Order','#w-6182226'],['Code','754484'],
+      ['Pickup','7:30 AM · Via del Corso 504'],
+    ]},
+    {name:'Avis Rental Car', dates:'May 9–12', rows:[
+      ['Conf','#11104373US0'],['Driver','Chad McNabb'],
+      ['Pickup','10:00 AM · Florence SMN'],['Return','May 12 · 10:00 AM · Florence SMN'],
+      ['Car','SUV Automatic'],['Paid','$266.24 prepaid'],['Note','IDP in hand ✓ · Infant seat confirmed ✓'],
+    ]},
+  ]},
+  {group:'Experiences', items:[
+    {name:'Taste Bologna Food Tour', dates:'May 7', rows:[
+      ['Time','10:00 AM · 4 hours'],['Provider','Taste Bologna via Peek.com'],
+      ['Paid','€193.42'],
+    ]},
+    {name:'Private Boat · Paglia Charter', dates:'May 13', rows:[
+      ['Auth','05532I'],['Shuttle','Hotel pickup 8:45 AM'],
+      ['Departs','Marina di Praia 9:00 AM · half day'],['Paid','$770'],
+      ['Conf to','messagethemcnabbs@gmail.com'],
+    ]},
+  ]},
+  {group:'Restaurants', items:[
+    {name:'Trattoria Mario', dates:'May 6 · 12:00 PM', rows:[
+      ['Address','Via Rosina 2, Florence'],['Status','Confirmed · arrive 11:30 AM'],
+      ['Payment','CASH ONLY'],['Order','Bistecca Fiorentina'],
+    ]},
+    {name:'Officina della Bistecca', dates:'May 9 · 12:00 PM', rows:[
+      ['Address','Via XX Luglio 11, Panzano in Chianti'],
+      ['Phone','+39 055 852 020'],['Status','Confirmed'],['Payment','CASH ONLY'],
+    ]},
+    {name:'La Reggia degli Etruschi', dates:'May 8 · 7:00 PM', rows:[
+      ['Address','Via San Francesco 18, Fiesole'],
+      ['Phone','+39 395 559 385'],['Status','Awaiting confirmation'],
+      ['Note','Taxi from Oltrarno ~€25 each way'],
+    ]},
+    {name:'Tenuta degli Dei · Wine Tasting', dates:'May 11', rows:[
+      ['Location','Panzano in Chianti'],['Status','Awaiting confirmation'],
+      ['Book via','winedering.com'],
+    ]},
+    {name:'Il Pirata', dates:'May 14 · Lunch', rows:[
+      ['Address','Marina di Praia, Praiano'],
+      ['Phone','+39 089 874 377'],['Status','Confirmed'],
+      ['Cancel','6-day cancellation policy'],
+    ]},
+    {name:'Kasai', dates:'May 14 · 7:00 PM', rows:[
+      ['Address','Via Umberto I 84, Praiano'],
+      ['Phone','+39 089 813 148'],
+      ['Status','Confirmed · terrace · baby noted'],
+    ]},
+  ]},
+];
+
+function renderConfirmations(){
+  var filter = 'all';
+  var el = document.getElementById('bk-conf-list');
+  if(!el) return;
+
+  document.getElementById('bk-filter-bar').addEventListener('click', function(e){
+    var chip = e.target.closest('.filter-chip');
+    if(!chip) return;
+    document.querySelectorAll('#bk-filter-bar .filter-chip').forEach(function(c){ c.classList.remove('active'); });
+    chip.classList.add('active');
+    filter = chip.dataset.bkcat;
+    render();
+  });
+
+  function render(){
+    var html = '';
+    CONFIRMATIONS.forEach(function(group){
+      if(filter !== 'all' && filter !== group.group) return;
+      html += '<div class="doc-group">';
+      html += '<div class="doc-group-title">'+group.group+'</div>';
+      group.items.forEach(function(item){
+        // Status indicator
+        var isPending = item.rows.some(function(r){ return r[1] && r[1].indexOf('Awaiting') >= 0; });
+        html += '<div class="doc-item">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.4rem;">';
+        html += '<div class="doc-name" style="margin-bottom:0;">'+item.name+'</div>';
+        html += '<span class="pill '+(isPending?'pill-gold':'pill-green')+'" style="flex-shrink:0;margin-left:.5rem;">'+(isPending?'Pending':'Confirmed')+'</span>';
+        html += '</div>';
+        html += '<div style="font-size:.68rem;color:var(--text3);font-family:\'Syne\',sans-serif;font-weight:600;margin-bottom:.4rem;">'+item.dates+'</div>';
+        item.rows.forEach(function(row){
+          html += '<div class="doc-row"><div class="doc-key">'+row[0]+'</div>';
+          // Phone numbers get a call link
+          if(row[0]==='Phone'){
+            html += '<div class="doc-val"><a href="tel:'+row[1]+'" style="color:var(--blue);">'+row[1]+'</a></div>';
+          } else {
+            html += '<div class="doc-val"><strong>'+row[1]+'</strong></div>';
+          }
+          html += '</div>';
+        });
+        html += '</div>';
+      });
+      html += '</div>';
+    });
+    el.innerHTML = html;
+  }
+  render();
+}
+
+</script>
+<script>
+// ===================== PAGE NAV =====================
+(function(){
+  var btns = document.querySelectorAll('.bnav-btn');
+  var pages = document.querySelectorAll('.app-page');
+  btns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var t = btn.dataset.page;
+      btns.forEach(function(b){ b.classList.remove('active'); });
+      pages.forEach(function(p){ p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('page-'+t).classList.add('active');
+      window.scrollTo(0,0);
+    });
+  });
+})();
+
+// ===================== UTILITIES =====================
+function today(){ return new Date(); }
+function dateStr(d){ return d.toISOString().split('T')[0]; }
+function todayStr(){ return dateStr(today()); }
+
+function getDayData(){
+  var ts = todayStr();
+  for(var i=0;i<DAYS.length;i++){ if(DAYS[i].date===ts) return DAYS[i]; }
+  return null;
+}
+
+function daysBetween(a,b){
+  return Math.round((b-a)/(1000*60*60*24));
+}
+
+// ===================== TODAY PAGE =====================
+function renderToday(){
+  var now = today();
+  var dateEl = document.getElementById('td-date');
+  var locEl = document.getElementById('td-location');
+  var cdEl = document.getElementById('td-countdown');
+  var bodyEl = document.getElementById('td-body');
+
+  var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  dateEl.textContent = days[now.getDay()]+', '+months[now.getMonth()]+' '+now.getDate();
+
+  var daysToDepart = daysBetween(now, DEPART);
+  var daysToStart = daysBetween(now, TRIP_START);
+  var daysToEnd = daysBetween(now, TRIP_END);
+
+  var dayData = getDayData();
+  var html = '';
+
+  if(daysToDepart > 0){
+    // Pre-trip
+    locEl.innerHTML = 'Getting <em>Ready</em>';
+    cdEl.textContent = '✈️ '+daysToDepart+' days until departure';
+
+    // Urgent reminders
+    var urgent = BOOKINGS.filter(function(b){ return b.status==='urgent'; });
+    if(urgent.length){
+      html += '<div class="alert-box"><div class="alert-title">🔴 Still to book ('+urgent.length+')</div>';
+      html += '<div class="alert-text">';
+      urgent.slice(0,4).forEach(function(b){ html += '· '+b.name+'<br>'; });
+      if(urgent.length>4) html += '· +'+(urgent.length-4)+' more — see Bookings tab';
+      html += '</div></div>';
+    }
+
+    html += '<div class="alert-box gold"><div class="alert-title">📋 Pre-departure checklist</div>';
+    html += '<div class="alert-text">IDP from AAA · Bank notification · Diapers + vacuum seal bags ordered · Cell service set up · Offline maps downloaded</div></div>';
+
+    html += '<div class="section-label">Upcoming</div>';
+    html += '<div class="today-timeline">';
+    DAYS.slice(0,5).forEach(function(d){
+      html += '<div class="tl-item">';
+      html += '<div class="tl-time">May '+parseInt(d.date.split('-')[2])+'</div>';
+      html += '<div class="tl-dot"></div>';
+      html += '<div class="tl-content"><div class="tl-name">'+d.label+'</div>';
+      html += '<div class="tl-note">'+d.city+'</div></div></div>';
+    });
+    html += '</div>';
+
+  } else if(daysToEnd >= 0 && dayData){
+    // In Italy
+    locEl.innerHTML = 'Day '+(DAYS.indexOf(dayData)+1)+' · <em>'+dayData.city+'</em>';
+    cdEl.textContent = '🇮🇹 Day '+(DAYS.indexOf(dayData)+1)+' of 15';
+
+    // Cash alert for specific days
+    var cashDays = {'2026-05-06':'🔴 Cash only at Trattoria Mario today','2026-05-09':'🔴 Solociccia is cash only tonight'};
+    if(cashDays[dayData.date]){
+      html += '<div class="alert-box"><div class="alert-title">Cash reminder</div>';
+      html += '<div class="alert-text">'+cashDays[dayData.date]+'</div></div>';
+    }
+
+    html += '<div class="section-label">Today\'s schedule</div>';
+    html += '<div class="today-timeline">';
+    dayData.items.forEach(function(item){
+      var isAccent = item.text.indexOf('<strong>') >= 0;
+      html += '<div class="tl-item">';
+      html += '<div class="tl-time">'+item.time+'</div>';
+      html += '<div class="tl-bar '+(isAccent?'accent':'')+'"></div>';
+      html += '<div class="tl-content"><div class="tl-name">'+item.text+'</div></div>';
+      html += '</div>';
+    });
+    html += '</div>';
+
+    // Tonight's restaurant
+    var nightRest = RESTAURANTS.confirmed.find(function(r){
+      return r.night.indexOf('May '+parseInt(dayData.date.split('-')[2])) >= 0;
+    });
+    if(nightRest){
+      html += '<div class="section-label">Tonight</div>';
+      html += '<div class="card" style="padding:.75rem .9rem;margin:0;">';
+      html += '<div style="font-family:\'Syne\',sans-serif;font-size:.85rem;font-weight:700;color:var(--text);">'+nightRest.name+'</div>';
+      html += '<div style="font-size:.72rem;color:var(--text2);margin-top:.2rem;">'+nightRest.time+' · '+nightRest.address+'</div>';
+      html += '<div style="font-size:.7rem;color:var(--accent);margin-top:.25rem;">Order: '+nightRest.order+'</div>';
+      html += '</div>';
+    }
+
+  } else {
+    locEl.innerHTML = 'Trip <em>Complete</em>';
+    cdEl.textContent = '🏠 Home · Benvenuti!';
+    html += '<div class="section-label">Italy 2026</div>';
+    html += '<div style="font-size:.9rem;color:var(--text2);padding:1rem 0;">What a trip. Hope you\'re still dreaming of that Amalfi boat day. 🇮🇹</div>';
+  }
+
+  bodyEl.innerHTML = html;
+}
+
+// ===================== ITINERARY PAGE =====================
+function renderItinerary(){
+  var ts = todayStr();
+  var list = document.getElementById('itin-list');
+  var html = '';
+  DAYS.forEach(function(d, idx){
+    var isToday = d.date === ts;
+    var dayNum = ('0'+(idx+1)).slice(-2);
+    var dateDisplay = d.day+', May '+parseInt(d.date.split('-')[2]);
+    html += '<div class="day-card'+(isToday?' today-card':'')+'" id="day-'+d.id+'">';
+    html += '<div class="day-header" onclick="toggleDay('+d.id+')">';
+    html += '<div class="day-num">'+dayNum+'</div>';
+    html += '<div class="day-date-col">';
+    html += '<div class="day-name">'+d.label+(isToday?' <span class="day-today-badge">TODAY</span>':'')+'</div>';
+    html += '<div class="day-date">'+dateDisplay+' · '+d.city+'</div>';
+    html += '</div>';
+    html += '<div class="day-tags">';
+    d.tags.slice(0,2).forEach(function(t){
+      var cls = t==='Food'?'pill-gold':t==='Travel'?'pill-blue':t==='Wine'?'pill-green':'pill-grey';
+      html += '<span class="pill '+cls+'">'+t+'</span>';
+    });
+    html += '</div>';
+    html += '<div class="day-chev">▼</div></div>';
+    html += '<div class="day-body">';
+    d.items.forEach(function(item){
+      html += '<div class="day-item"><div class="day-item-time">'+item.time+'</div>';
+      html += '<div class="day-item-text">'+item.text+'</div></div>';
+    });
+    html += '</div></div>';
+  });
+  list.innerHTML = html;
+  // Auto-open today
+  var td = getDayData();
+  if(td) toggleDay(td.id);
+}
+
+function toggleDay(id){
+  var card = document.getElementById('day-'+id);
+  if(card) card.classList.toggle('open');
+}
+
+// ===================== BOOKINGS PAGE =====================
+var bkState = (function(){ try{ var s=localStorage.getItem('bk-state'); return s?JSON.parse(s):{}; }catch(e){ return{}; } })();
+var bkFilter = 'all';
+
+function saveBk(){ try{ localStorage.setItem('bk-state',JSON.stringify(bkState)); }catch(e){} }
+
+function renderBookings(){
+  var items = BOOKINGS.filter(function(b){
+    if(bkFilter==='all') return true;
+    return b.status===bkFilter;
+  });
+  var checked = items.filter(function(b){ return bkState[b.id]; }).length;
+  document.getElementById('bk-sub').textContent = checked+' of '+BOOKINGS.length+' confirmed or done';
+
+  var html = '';
+  var statusOrder = ['urgent','pending','confirmed'];
+  var labels = {urgent:'🔴 Urgent',pending:'🔵 To Do',confirmed:'✅ Confirmed'};
+
+  statusOrder.forEach(function(status){
+    var group = items.filter(function(b){ return b.status===status; });
+    if(!group.length) return;
+    if(bkFilter==='all') html += '<div class="section-label">'+labels[status]+'</div>';
+    group.forEach(function(b){
+      var done = !!bkState[b.id];
+      html += '<div class="booking-item'+(done?' done':'')+'" onclick="toggleBk(\''+b.id+'\')">';
+      html += '<div class="bk-check"><span class="ck">✓</span></div>';
+      html += '<div class="bk-body">';
+      html += '<div class="bk-name">'+b.name+'</div>';
+      html += '<div class="bk-meta">'+b.date+(b.meta?' · '+b.meta:'')+'</div>';
+      if(b.conf) html += '<div class="bk-conf">'+b.conf+'</div>';
+      html += '</div>';
+      html += '<div class="bk-right">';
+      var cls = status==='confirmed'?'pill-green':status==='urgent'?'pill-red':'pill-blue';
+      html += '<span class="pill '+cls+'">'+status+'</span>';
+      if(b.link) html += '<a href="'+b.link+'" onclick="event.stopPropagation()" style="font-family:\'Syne\',sans-serif;font-size:.5rem;font-weight:700;color:var(--accent);text-decoration:none;" target="_blank">Open ↗</a>';
+      html += '</div>';
+      html += '</div>';
+    });
+  });
+  document.getElementById('bk-list').innerHTML = html;
+}
+
+function toggleBk(id){
+  bkState[id] = !bkState[id];
+  saveBk();
+  renderBookings();
+}
+
+document.querySelector('#page-bookings .filter-bar').addEventListener('click', function(e){
+  var chip = e.target.closest('.filter-chip');
+  if(!chip) return;
+  document.querySelectorAll('#page-bookings .filter-chip').forEach(function(c){ c.classList.remove('active'); });
+  chip.classList.add('active');
+  bkFilter = chip.dataset.filter;
+  renderBookings();
+});
+
+// ===================== RESTAURANTS PAGE =====================
+var restFilter = 'all';
+
+// renderRestaurants defined in map_js
+
+
+function toggleRest(id){
+  var card = document.getElementById(id);
+  if(card) card.classList.toggle('open');
+}
+
+// restaurant filter handled by map_js
+
+// ===================== PACKING PAGE =====================
+var pkState = (function(){ try{ var s=localStorage.getItem('pk-state'); return s?JSON.parse(s):{}; }catch(e){ return{}; } })();
+var pkFilter = 'all';
+
+function savePk(){ SYNC.set('pk-state', pkState); }
+
+
+var CUSTOM_ITEMS = (function(){ try{ var s=localStorage.getItem('pk-custom'); return s?JSON.parse(s):[]; }catch(e){ return []; } })(); // Redis loads async via initSync
+var pkNextId = 1000;
+function saveCustom(){ SYNC.set('pk-custom', CUSTOM_ITEMS); }
+function allPackingItems(){ return PACKING_ITEMS.concat(CUSTOM_ITEMS); }
+function addCustomItem(){
+  var nameEl=document.getElementById('pk-add-name');
+  var noteEl=document.getElementById('pk-add-note');
+  var catEl=document.getElementById('pk-add-cat');
+  var name=nameEl.value.trim();
+  if(!name){ nameEl.focus(); return; }
+  var item={id:pkNextId++,cat:catEl.value,name:name,note:noteEl.value.trim(),custom:true};
+  CUSTOM_ITEMS.push(item);
+  saveCustom();
+  nameEl.value=''; noteEl.value=''; nameEl.focus();
+  renderPacking();
+}
+document.getElementById('pk-add-btn').addEventListener('click', addCustomItem);
+document.getElementById('pk-add-name').addEventListener('keydown', function(e){ if(e.key==='Enter') addCustomItem(); });
+function deleteCustomItem(id,e){
+  e.stopPropagation();
+  CUSTOM_ITEMS=CUSTOM_ITEMS.filter(function(i){ return i.id!==id; });
+  delete pkState[id];
+  saveCustom(); savePk(); renderPacking();
+}
+
+function getPkState(id){ return pkState[id]||{have:false,packed:false}; }
+
+function renderPacking(){
+  var list = document.getElementById('pk-list');
+  var doneList = document.getElementById('pk-done-list');
+  list.innerHTML = ''; doneList.innerHTML = '';
+
+  var haveN=0, packedN=0, doneItems=[], pending={};
+  Object.keys(PACKING_CATS).forEach(function(c){ pending[c]=[]; });
+
+  allPackingItems().forEach(function(item){
+    var s = getPkState(item.id);
+    if(s.have) haveN++;
+    if(s.packed) packedN++;
+    if(s.packed) doneItems.push(item);
+    else pending[item.cat].push(item);
+  });
+
+  var total = PACKING_ITEMS.length;
+  document.getElementById('pk-have-n').textContent = haveN;
+  document.getElementById('pk-packed-n').textContent = packedN;
+  document.getElementById('pk-prog-have').style.width = Math.round(haveN/total*100)+'%';
+  document.getElementById('pk-prog-packed').style.width = Math.round(packedN/total*100)+'%';
+  document.getElementById('pk-done-n').textContent = doneItems.length;
+
+  Object.keys(PACKING_CATS).forEach(function(catKey){
+    var items = pending[catKey];
+    if(pkFilter!=='all' && pkFilter!==catKey) return;
+    if(!items.length) return;
+    var cat = PACKING_CATS[catKey];
+    var catDiv = document.createElement('div');
+    catDiv.innerHTML = '<div class="pk-cat-header"><span class="pk-cat-label">'+cat.emoji+' '+cat.label+'</span><span class="pk-cat-count">'+items.length+' left</span></div>';
+    items.forEach(function(item){ catDiv.appendChild(buildPkItem(item)); });
+    list.appendChild(catDiv);
+  });
+
+  if(!list.children.length){
+    list.innerHTML = '<div style="text-align:center;padding:2rem;font-size:.8rem;color:var(--text3);">All packed in this category! 🎉</div>';
+  }
+
+  doneItems.forEach(function(item){ doneList.appendChild(buildPkItem(item)); });
+}
+
+function buildPkItem(item){
+  var s = getPkState(item.id);
+  var div = document.createElement('div');
+  div.className = 'pk-item'+(s.packed?' fully-packed':'');
+  var delBtn=item.custom?'<button onclick="deleteCustomItem('+item.id+',event)" style="font-size:.7rem;color:var(--text3);background:none;border:none;padding:.1rem .3rem;cursor:pointer;line-height:1;align-self:flex-start;" title="Remove">✕</button>':'';
+  div.innerHTML =
+    '<div class="pk-main">'+
+    '<div class="pk-name">'+item.name+'</div>'+
+    (item.note?'<div class="pk-note">'+item.note+'</div>':'')+
+    '</div>'+
+    '<div class="pk-checks">'+
+    delBtn+
+    '<div class="pk-check-row" data-id="'+item.id+'" data-type="have">'+
+    '<span class="pk-check-lbl">Have</span>'+
+    '<div class="pk-checkbox'+(s.have?' chk-have':'')+'"><span class="ck">✓</span></div>'+
+    '</div>'+
+    '<div class="pk-check-row" data-id="'+item.id+'" data-type="packed">'+
+    '<span class="pk-check-lbl">Packed</span>'+
+    '<div class="pk-checkbox'+(s.packed?' chk-packed':'')+'"><span class="ck">✓</span></div>'+
+    '</div>'+
+    '</div>';
+  div.querySelectorAll('.pk-check-row').forEach(function(row){
+    row.addEventListener('click', function(e){
+      e.stopPropagation();
+      var id = parseInt(row.dataset.id);
+      var type = row.dataset.type;
+      if(!pkState[id]) pkState[id]={have:false,packed:false};
+      pkState[id][type] = !pkState[id][type];
+      if(type==='packed'&&pkState[id].packed) pkState[id].have=true;
+      savePk(); renderPacking();
+    });
+  });
+  return div;
+}
+
+document.querySelector('#page-packing .filter-bar').addEventListener('click', function(e){
+  var chip = e.target.closest('.filter-chip');
+  if(!chip) return;
+  document.querySelectorAll('#page-packing .filter-chip').forEach(function(c){ c.classList.remove('active'); });
+  chip.classList.add('active');
+  pkFilter = chip.dataset.filter;
+  renderPacking();
+});
+
+document.getElementById('pk-done-toggle').addEventListener('click', function(){
+  var dl = document.getElementById('pk-done-list');
+  var open = dl.style.display!=='none';
+  dl.style.display = open?'none':'block';
+  this.innerHTML = (open?'▾':'▸')+' Fully packed (<span id="pk-done-n">'+document.getElementById('pk-done-n').textContent+'</span>)';
+});
+
+// ===================== DOCS PAGE =====================
+function renderDocs(){
+  var html = '';
+  DOCS_DATA.forEach(function(group){
+    html += '<div class="doc-group">';
+    html += '<div class="doc-group-title">'+group.group+'</div>';
+    group.items.forEach(function(item){
+      if(group.emergency){
+        html += '<div class="emergency-item">';
+        html += '<div class="em-left"><div class="em-name">'+item.name+'</div><div class="em-desc">'+item.desc+'</div></div>';
+        html += '<div class="em-number">'+item.number+'</div>';
+        html += '</div>';
+      } else {
+        html += '<div class="doc-item"><div class="doc-name">'+item.name+'</div>';
+        item.rows.forEach(function(row){
+          html += '<div class="doc-row"><div class="doc-key">'+row[0]+'</div><div class="doc-val"><strong>'+row[1]+'</strong></div></div>';
+        });
+        html += '</div>';
+      }
+    });
+    html += '</div>';
+  });
+  document.getElementById('docs-list').innerHTML = html;
+}
+
+// ===================== INIT =====================
+renderToday();
+renderItinerary();
+renderBookings();
+renderRestaurants();
+renderPacking();
+renderDocs();
+
+</script>
+<script>
+
+// ===================== MAP DATA =====================
+var TRIP_PINS = [
+  // Accommodations
+  {type:'accom', city:'rome', name:'Rome Airbnb', sub:'May 2–5', lat:41.8987, lng:12.4731, addr:'Via del Cancello 20, Rome', conf:'HMWM2S5JZS', phone:'', gmaps:'https://maps.google.com/?q=Via+del+Cancello+20+Rome'},
+  {type:'accom', city:'florence', name:'Florence Airbnb', sub:'May 5–9', lat:43.7649, lng:11.2434, addr:'Via dei Ramaglianti 8, Oltrarno', conf:'HMJ8A8JRHK', phone:'', gmaps:'https://maps.google.com/?q=Via+dei+Ramaglianti+8+Florence'},
+  {type:'accom', city:'tuscany', name:'Villa La Petraia', sub:'May 9–12', lat:43.6568, lng:11.2567, addr:'Via Giovanni da Verrazzano 32, Panzano', conf:'HMCMAF4WS8', phone:'+39 333 959 1881', gmaps:'https://maps.google.com/?q=Panzano+in+Chianti'},
+  {type:'accom', city:'praiano', name:'Hotel Tramonto d\'Oro', sub:'May 12–15', lat:40.6119, lng:14.5344, addr:'Via G. Capriglione 119, Praiano', conf:'2026031946983701', phone:'', gmaps:'https://maps.google.com/?q=Hotel+Tramonto+d\'Oro+Praiano'},
+  {type:'accom', city:'rome', name:'Rome Final Night', sub:'May 15–16', lat:41.9051, lng:12.4823, addr:'Via del Corso 504, Rome', conf:'(see Airbnb)', phone:'+39 333 585 4915', gmaps:'https://maps.google.com/?q=Via+del+Corso+504+Rome'},
+  // Experiences
+  {type:'activity', city:'rome', name:'Roman Forum + Palatine Hill', sub:'May 3', lat:41.8924, lng:12.4853, addr:'Via Sacra, Rome', conf:'Free walk-in', phone:'', gmaps:'https://maps.google.com/?q=Roman+Forum+Rome'},
+  {type:'activity', city:'rome', name:'Castel Sant\'Angelo', sub:'May 4', lat:41.9031, lng:12.4663, addr:'Lungotevere Castello 50, Rome', conf:'Walk-up', phone:'', gmaps:'https://maps.google.com/?q=Castel+Sant\'Angelo+Rome'},
+  {type:'activity', city:'rome', name:'Palazzo Doria Pamphilj', sub:'May 4', lat:41.8985, lng:12.4804, addr:'Via del Corso 305, Rome', conf:'Walk-up', phone:'', gmaps:'https://maps.google.com/?q=Palazzo+Doria+Pamphilj+Rome'},
+  {type:'activity', city:'florence', name:'Uffizi Gallery', sub:'May 6', lat:43.7678, lng:11.2553, addr:'Piazzale degli Uffizi, Florence', conf:'Book morning-of at 8am', phone:'', gmaps:'https://maps.google.com/?q=Uffizi+Gallery+Florence'},
+  {type:'activity', city:'florence', name:'Mercato di Sant\'Ambrogio', sub:'May 8', lat:43.7706, lng:11.2624, addr:'Piazza Ghiberti, Florence', conf:'Free, open 7am–2pm', phone:'', gmaps:'https://maps.google.com/?q=Mercato+Sant\'Ambrogio+Florence'},
+  {type:'activity', city:'tuscany', name:'Tenuta degli Dei', sub:'May 11 · Wine tasting', lat:43.6621, lng:11.2534, addr:'Panzano in Chianti', conf:'Awaiting confirmation', phone:'', gmaps:'https://maps.google.com/?q=Tenuta+degli+Dei+Panzano'},
+  {type:'activity', city:'praiano', name:'Private Boat · Marina di Praia', sub:'May 13 · 9:00 AM', lat:40.6095, lng:14.5329, addr:'Marina di Praia, Praiano', conf:'Paglia Charter · $770 paid', phone:'', gmaps:'https://maps.google.com/?q=Marina+di+Praia+Praiano'},
+];
+
+var REST_PINS = [
+  // Confirmed
+  {type:'confirmed', city:'rome', name:'Da Enzo al 29', addr:'Via dei Vascellari 29, Trastevere', lat:41.8877, lng:12.4706, phone:'+39 06 581 2260', gmaps:'https://maps.google.com/?q=Da+Enzo+al+29+Rome', cash:false},
+  {type:'confirmed', city:'florence', name:'Trattoria Mario', addr:'Via Rosina 2, Florence', lat:43.7741, lng:11.2534, phone:'+39 055 218 550', gmaps:'https://maps.google.com/?q=Trattoria+Mario+Florence', cash:true, time:'12:00 PM · May 6', conf:'Confirmed'},
+  {type:'confirmed', city:'florence', name:'La Reggia degli Etruschi', addr:'Via San Francesco 18, Fiesole', lat:43.8068, lng:11.2931, phone:'+39 395 559 385', gmaps:'https://maps.google.com/?q=La+Reggia+degli+Etruschi+Fiesole', cash:false, time:'7:00 PM · May 8', conf:'Awaiting confirmation'},
+  {type:'confirmed', city:'tuscany', name:'Officina della Bistecca', addr:'Via XX Luglio 11, Panzano in Chianti', lat:43.6582, lng:11.2591, phone:'+39 055 852 020', gmaps:'https://maps.google.com/?q=Officina+della+Bistecca+Panzano', cash:true, time:'12:00 PM · May 9', conf:'Confirmed'},
+  {type:'confirmed', city:'praiano', name:'Il Pirata', addr:'Marina di Praia, Praiano', lat:40.6095, lng:14.5329, phone:'+39 089 874 377', gmaps:'https://maps.google.com/?q=Il+Pirata+Praiano', cash:false, time:'Lunch · May 14', conf:'Confirmed'},
+  {type:'confirmed', city:'praiano', name:'Kasai', addr:'Via Umberto I 84, Praiano', lat:40.6122, lng:14.5351, phone:'+39 089 813 148', gmaps:'https://maps.google.com/?q=Kasai+Praiano', cash:false, time:'7:00 PM · May 14', conf:'Confirmed'},
+  // Walk-in Rome
+  {type:'walkin', city:'rome', name:'Tonnarello', addr:'Via della Paglia 1, Trastevere', lat:41.8896, lng:12.4693, phone:'+39 06 581 6290', gmaps:'https://maps.google.com/?q=Tonnarello+Trastevere+Rome', cash:false},
+  {type:'walkin', city:'rome', name:'Popi Popi', addr:'Via delle Fratte di Trastevere 45', lat:41.8882, lng:12.4701, phone:'+39 06 589 5313', gmaps:'https://maps.google.com/?q=Popi+Popi+Trastevere', cash:false},
+  {type:'walkin', city:'rome', name:'Lilli', addr:'Via Tor di Nona 23, Rome', lat:41.9003, lng:12.4712, phone:'+39 06 686 1916', gmaps:'https://maps.google.com/?q=Lilli+Rome+Tor+di+Nona', cash:false},
+  {type:'walkin', city:'rome', name:'Ditirambo', addr:'Piazza della Cancelleria 74', lat:41.8964, lng:12.4718, phone:'+39 06 687 1626', gmaps:'https://maps.google.com/?q=Ditirambo+Rome', cash:false},
+  {type:'walkin', city:'rome', name:'Da Teo', addr:'Piazza dei Ponziani 7, Trastevere', lat:41.8869, lng:12.4702, phone:'+39 06 581 8355', gmaps:'https://maps.google.com/?q=Da+Teo+Trastevere+Rome', cash:false},
+  {type:'walkin', city:'rome', name:'Fraschetta di Mastai', addr:'Via dei Banchi Vecchi 14, Rome', lat:41.8979, lng:12.4704, phone:'+39 06 686 4046', gmaps:'https://maps.google.com/?q=Fraschetta+di+Mastai+Rome', cash:false},
+  // Walk-in Florence
+  {type:'walkin', city:'florence', name:'Trattoria La Casalinga', addr:'Via dei Michelozzi 9, Oltrarno', lat:43.7656, lng:11.2481, phone:'+39 055 218 624', gmaps:'https://maps.google.com/?q=Trattoria+La+Casalinga+Florence', cash:false},
+  {type:'walkin', city:'florence', name:'Trattoria Sabatino', addr:'Via Pisana 2r, Florence', lat:43.7631, lng:11.2368, phone:'+39 055 225 955', gmaps:'https://maps.google.com/?q=Trattoria+Sabatino+Florence', cash:false},
+  {type:'walkin', city:'florence', name:'Alla Vecchia Bettola', addr:'Viale Ludovico Ariosto 32', lat:43.7636, lng:11.2427, phone:'+39 055 224 158', gmaps:'https://maps.google.com/?q=Alla+Vecchia+Bettola+Florence', cash:false},
+  {type:'walkin', city:'florence', name:'Buca dell\'Orafo', addr:'Via dei Girolami 28r', lat:43.7683, lng:11.2549, phone:'+39 055 213 619', gmaps:'https://maps.google.com/?q=Buca+dell\'Orafo+Florence', cash:false},
+  // Walk-in Tuscany
+  {type:'walkin', city:'tuscany', name:'Dario Doc', addr:'Via XX Luglio 11, Panzano', lat:43.6581, lng:11.2590, phone:'+39 055 852 020', gmaps:'https://maps.google.com/?q=Dario+Doc+Panzano', cash:false},
+  {type:'walkin', city:'tuscany', name:'Il Vescovino', addr:'Via Chiantigiana 9, Panzano', lat:43.6594, lng:11.2603, phone:'+39 055 852 464', gmaps:'https://maps.google.com/?q=Il+Vescovino+Panzano', cash:false},
+  {type:'walkin', city:'tuscany', name:'SassoliniVinaria', addr:'Panzano in Chianti', lat:43.6588, lng:11.2596, phone:'', gmaps:'https://maps.google.com/?q=SassoliniVinaria+Panzano', cash:false},
+  // Walk-in Praiano
+  {type:'walkin', city:'praiano', name:'Trattoria San Gennaro', addr:'Via G. Capriglione, Praiano', lat:40.6128, lng:14.5358, phone:'+39 089 874 291', gmaps:'https://maps.google.com/?q=Trattoria+San+Gennaro+Praiano', cash:false},
+  {type:'walkin', city:'praiano', name:'Km0 Praiano', addr:'Via Guglielmo Marconi 45, Praiano', lat:40.6115, lng:14.5341, phone:'+39 089 874 162', gmaps:'https://maps.google.com/?q=Km0+Praiano', cash:false},
+  {type:'walkin', city:'praiano', name:'La Strada', addr:'Via G. Capriglione, Praiano', lat:40.6120, lng:14.5349, phone:'', gmaps:'https://maps.google.com/?q=La+Strada+Praiano', cash:false},
+];
+
+// ===================== LEAFLET MAP INIT =====================
+var tripMap = null, restMap = null;
+var restMarkers = [], restCityFilter = 'all', restTypeFilter = 'all';
+
+function makePinSvg(color, size){
+  size = size || 28;
+  return L.divIcon({
+    html: '<svg width="'+size+'" height="'+size*1.3+'" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 0C6.268 0 0 6.268 0 14c0 9.333 14 22 14 22S28 23.333 28 14C28 6.268 21.732 0 14 0z" fill="'+color+'"/><circle cx="14" cy="14" r="6" fill="white"/></svg>',
+    className:'',
+    iconSize:[size, size*1.3],
+    iconAnchor:[size/2, size*1.3],
+    popupAnchor:[0, -size*1.3]
+  });
+}
+
+function pinColor(type, cash){
+  if(type==='accom') return '#2E6B8A';
+  if(type==='activity') return '#5C7A3E';
+  if(type==='confirmed') return cash ? '#C0392B' : '#5C7A3E';
+  if(type==='walkin') return '#8A6A1E';
+  return '#9C8E82';
+}
+
+function buildTripPopup(p){
+  var typeLabel = {accom:'Accommodation', activity:'Activity', restaurant:'Restaurant'}[p.type] || p.type;
+  var html = '<div class="map-popup">';
+  html += '<div class="map-popup-type '+p.type+'">'+typeLabel+'</div>';
+  html += '<div class="map-popup-name">'+p.name+'</div>';
+  if(p.sub) html += '<div class="map-popup-detail">'+p.sub+'</div>';
+  if(p.addr) html += '<div class="map-popup-detail">📍 '+p.addr+'</div>';
+  if(p.conf) html += '<div class="map-popup-conf">'+p.conf+'</div>';
+  html += '<div class="map-popup-links">';
+  if(p.gmaps) html += '<a class="map-popup-link gmaps" href="'+p.gmaps+'" target="_blank">Open in Maps</a>';
+  if(p.phone) html += '<a class="map-popup-link call" href="tel:'+p.phone+'">Call</a>';
+  html += '</div></div>';
+  return html;
+}
+
+function buildRestPopup(r){
+  var html = '<div class="map-popup">';
+  var typeLabel = r.type==='confirmed' ? 'Confirmed' : 'Walk-in Pick';
+  var typeCls = r.type==='confirmed' ? 'activity' : 'restaurant';
+  html += '<div class="map-popup-type '+typeCls+'">'+typeLabel+(r.cash?' · Cash only':'')+'</div>';
+  html += '<div class="map-popup-name">'+r.name+'</div>';
+  if(r.time) html += '<div class="map-popup-detail">🕐 '+r.time+'</div>';
+  if(r.conf) html += '<div class="map-popup-conf">'+r.conf+'</div>';
+  if(r.addr) html += '<div class="map-popup-detail">📍 '+r.addr+'</div>';
+  if(r.phone) html += '<div class="map-popup-detail">📞 '+r.phone+'</div>';
+  html += '<div class="map-popup-links">';
+  if(r.gmaps) html += '<a class="map-popup-link gmaps" href="'+r.gmaps+'" target="_blank">Open in Maps</a>';
+  if(r.phone) html += '<a class="map-popup-link call" href="tel:'+r.phone+'">Call</a>';
+  html += '</div></div>';
+  return html;
+}
+
+function initTripMap(){
+  if(tripMap) return;
+  tripMap = L.map('trip-map', {zoomControl:true, scrollWheelZoom:false}).setView([43.0, 12.5], 6);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution:'© OpenStreetMap © CARTO', maxZoom:18
+  }).addTo(tripMap);
+
+  TRIP_PINS.forEach(function(p){
+    var color = pinColor(p.type);
+    var marker = L.marker([p.lat, p.lng], {icon: makePinSvg(color)}).addTo(tripMap);
+    marker.bindPopup(buildTripPopup(p), {maxWidth:260});
+  });
+
+  // Stop list
+  var stopHtml = '';
+  var accom = TRIP_PINS.filter(function(p){ return p.type==='accom'; });
+  accom.forEach(function(p){
+    stopHtml += '<div class="doc-item" style="margin-bottom:.4rem;">';
+    stopHtml += '<div class="doc-name">'+p.name+'</div>';
+    stopHtml += '<div class="doc-row"><div class="doc-key">Dates</div><div class="doc-val">'+p.sub+'</div></div>';
+    stopHtml += '<div class="doc-row"><div class="doc-key">Address</div><div class="doc-val">'+p.addr+'</div></div>';
+    stopHtml += '<div class="doc-row"><div class="doc-key">Conf</div><div class="doc-val"><strong>'+p.conf+'</strong></div></div>';
+    if(p.phone) stopHtml += '<div class="doc-row"><div class="doc-key">Phone</div><div class="doc-val"><a href="tel:'+p.phone+'" style="color:var(--accent);">'+p.phone+'</a></div></div>';
+    stopHtml += '<div style="margin-top:.4rem;"><a href="'+p.gmaps+'" target="_blank" class="map-popup-link gmaps" style="display:inline-flex;">Open in Maps</a></div>';
+    stopHtml += '</div>';
+  });
+  var el = document.getElementById('map-stop-list');
+  if(el) el.innerHTML = stopHtml;
+}
+
+function initRestMap(){
+  if(restMap) return;
+  restMap = L.map('rest-map', {zoomControl:false, scrollWheelZoom:false}).setView([43.7, 11.2], 7);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution:'© OpenStreetMap © CARTO', maxZoom:18
+  }).addTo(restMap);
+  updateRestMarkers();
+}
+
+function updateRestMarkers(){
+  if(!restMap) return;
+  restMarkers.forEach(function(m){ restMap.removeLayer(m); });
+  restMarkers = [];
+
+  var visible = REST_PINS.filter(function(r){
+    var cityOk = restCityFilter==='all' || r.city===restCityFilter;
+    var typeOk = restTypeFilter==='all' || r.type===restTypeFilter;
+    return cityOk && typeOk;
+  });
+
+  if(!visible.length) return;
+
+  var bounds = [];
+  visible.forEach(function(r){
+    var color = pinColor(r.type, r.cash);
+    var marker = L.marker([r.lat, r.lng], {icon: makePinSvg(color, 24)}).addTo(restMap);
+    marker.bindPopup(buildRestPopup(r), {maxWidth:260});
+    restMarkers.push(marker);
+    bounds.push([r.lat, r.lng]);
+  });
+
+  if(bounds.length) restMap.fitBounds(bounds, {padding:[20,20], maxZoom:14});
+}
+
+// City filter for rest map
+document.getElementById('rest-city-filter').addEventListener('click', function(e){
+  var chip = e.target.closest('.filter-chip');
+  if(!chip) return;
+  document.querySelectorAll('#rest-city-filter .filter-chip').forEach(function(c){ c.classList.remove('active'); });
+  chip.classList.add('active');
+  restCityFilter = chip.dataset.city;
+  updateRestMarkers();
+  renderRestaurants();
+});
+
+// ===================== UPDATED RENDER RESTAURANTS =====================
+function renderRestaurants(){
+  var html = '';
+  var conf = RESTAURANTS.confirmed.filter(function(r){
+    return restCityFilter==='all' || r.city===restCityFilter;
+  });
+  var walkin = RESTAURANTS.walkin.filter(function(r){
+    return restCityFilter==='all' || r.city===restCityFilter;
+  });
+
+  if(restTypeFilter==='all' || restTypeFilter==='confirmed'){
+    if(conf.length){
+      html += '<div class="section-label">Confirmed Bookings</div>';
+      conf.forEach(function(r, i){
+        html += '<div class="rest-card" id="rest-c-'+i+'">';
+        html += '<div class="rest-header" onclick="toggleRest(\'rest-c-'+i+'\')">';
+        html += '<div class="rest-top">';
+        html += '<div><div class="rest-name">'+r.name+'</div><div class="rest-when">'+r.night+'</div></div>';
+        var confCls = (r.conf.indexOf('Await')>=0||r.conf.indexOf('Pend')>=0)?'pill-gold':'pill-green';
+        html += '<span class="pill '+confCls+'">'+(r.conf.indexOf('Await')>=0||r.conf.indexOf('Pend')>=0?'Pending':'Confirmed')+'</span>';
+        html += '</div>';
+        html += '<div class="rest-tags">';
+        if(r.payment && r.payment.indexOf('CASH')>=0) html += '<span class="pill pill-red">Cash only</span>';
+        html += '<span class="pill pill-grey">'+r.city+'</span>';
+        html += '</div></div>';
+        html += '<div class="rest-detail">';
+        html += '<div class="rest-row"><div class="rest-row-label">Time</div><div class="rest-row-val"><strong>'+r.time+'</strong></div></div>';
+        html += '<div class="rest-row"><div class="rest-row-label">Address</div><div class="rest-row-val">'+r.address+'</div></div>';
+        html += '<div class="rest-row"><div class="rest-row-label">Conf</div><div class="rest-row-val">'+r.conf+'</div></div>';
+        html += '<div class="rest-row"><div class="rest-row-label">Cancel</div><div class="rest-row-val">'+r.cancel+'</div></div>';
+        html += '<div class="rest-row"><div class="rest-row-label">Payment</div><div class="rest-row-val"><strong>'+r.payment+'</strong></div></div>';
+        html += '<div class="rest-row"><div class="rest-row-label">Order</div><div class="rest-row-val" style="color:var(--accent);">'+r.order+'</div></div>';
+        if(r.notes) html += '<div class="rest-row"><div class="rest-row-label">Notes</div><div class="rest-row-val">'+r.notes+'</div></div>';
+
+        // Find matching REST_PINS entry for phone + gmaps
+        var pin = REST_PINS.find(function(p){ return p.name===r.name; });
+        if(pin){
+          html += '<div class="map-popup-links" style="margin-top:.5rem;">';
+          html += '<a class="map-popup-link gmaps" href="'+pin.gmaps+'" target="_blank">Open in Maps</a>';
+          if(pin.phone) html += '<a class="map-popup-link call" href="tel:'+pin.phone+'">'+pin.phone+'</a>';
+          html += '</div>';
+        }
+        html += '</div></div>';
+      });
+    }
+  }
+
+  if(restTypeFilter==='all' || restTypeFilter==='walkin'){
+    if(walkin.length){
+      html += '<div class="section-label">Walk-in Picks</div>';
+      walkin.forEach(function(r){
+        var pin = REST_PINS.find(function(p){ return p.name===r.name; });
+        html += '<div class="rest-walk-item">';
+        html += '<div class="rw-top"><div class="rw-name">'+r.name+'</div><div class="rw-night">'+r.night+'</div></div>';
+        html += '<div class="rw-desc">'+r.desc+'</div>';
+        html += '<div class="rw-order"><strong>Order:</strong> '+r.order+'</div>';
+        html += '<div style="font-size:.65rem;color:var(--text3);margin-top:.25rem;">📍 '+r.walk+'</div>';
+        if(pin){
+          html += '<div class="map-popup-links" style="margin-top:.45rem;">';
+          html += '<a class="map-popup-link gmaps" href="'+pin.gmaps+'" target="_blank">Maps</a>';
+          if(pin.phone) html += '<a class="map-popup-link call" href="tel:'+pin.phone+'">'+pin.phone+'</a>';
+          html += '</div>';
+        }
+        html += '</div>';
+      });
+    }
+  }
+
+  if(!html) html = '<div style="text-align:center;padding:2rem;font-size:.8rem;color:var(--text3);">No restaurants in this filter.</div>';
+  document.getElementById('rest-list').innerHTML = html;
+}
+
+// Type filter for restaurants
+document.getElementById('rest-type-filter').addEventListener('click', function(e){
+  var chip = e.target.closest('.filter-chip');
+  if(!chip) return;
+  document.querySelectorAll('#rest-type-filter .filter-chip').forEach(function(c){ c.classList.remove('active'); });
+  chip.classList.add('active');
+  restTypeFilter = chip.dataset.filter;
+  updateRestMarkers();
+  renderRestaurants();
+});
+
+// Init maps when pages are visited
+var origNavHandler = document.querySelector('.bottom-nav').onclick;
+document.querySelector('.bottom-nav').addEventListener('click', function(e){
+  var btn = e.target.closest('.bnav-btn');
+  if(!btn) return;
+  var page = btn.dataset.page;
+  setTimeout(function(){
+    if(page==='map') initTripMap();
+    if(page==='restaurants'){ initRestMap(); renderRestaurants(); }
+  }, 50);
+});
+
+
+</script>
+<script>
+
+// ═══════════════════════════════════════════
+// REDIS SYNC LAYER
+// Reads/writes to /api/state with localStorage fallback
+// ═══════════════════════════════════════════
+var SYNC = {
+  _base: '/api/state',
+  _pending: {},
+
+  async get(key) {
+    try {
+      const res = await fetch(this._base + '?key=' + key);
+      if (!res.ok) throw new Error('API error');
+      const data = await res.json();
+      if (data.value !== null && data.value !== undefined) {
+        // Also update localStorage as cache
+        try { localStorage.setItem(key, JSON.stringify(data.value)); } catch(e){}
+        return data.value;
+      }
+    } catch(e) {
+      console.warn('Redis unavailable, using localStorage:', e.message);
+    }
+    // Fallback to localStorage
+    try {
+      const s = localStorage.getItem(key);
+      return s ? JSON.parse(s) : null;
+    } catch(e) { return null; }
+  },
+
+  set(key, value) {
+    // Write to localStorage immediately (optimistic)
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch(e) {}
+    // Debounce API writes (300ms)
+    clearTimeout(this._pending[key]);
+    this._pending[key] = setTimeout(async () => {
+      try {
+        await fetch(this._base, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ key, value })
+        });
+      } catch(e) {
+        console.warn('Redis write failed, localStorage only:', e.message);
+      }
+    }, 300);
+  }
+};
+
+// ─── INIT: Load packing + booking state from Redis on startup ───
+(async function initSync() {
+  // Load packing state
+  const pkSaved = await SYNC.get('pk-state');
+  if (pkSaved) { pkState = pkSaved; }
+
+  // Load custom packing items
+  const customSaved = await SYNC.get('pk-custom');
+  if (customSaved) { CUSTOM_ITEMS = customSaved; }
+
+  // Re-render packing with loaded state
+  renderPacking();
+})();
+
+renderConfirmations();
+</script>
+</body>
+</html>
